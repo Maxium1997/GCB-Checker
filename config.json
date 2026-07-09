@@ -1,0 +1,45 @@
+{
+  "tool_name": "GCB-Checker",
+  "version": "1.0.0",
+  "description": "TWGCB 檢測工具",
+  "mode": "local",
+  "checks": {
+    "windows": {
+      "enabled": true,
+      "security_policy": true,
+      "registry": true,
+      "services": true,
+      "firewall": false
+    },
+    "chrome": {
+      "enabled": false,
+      "policies": true,
+      "extensions": true,
+      "settings": true
+    },
+    "applications": {
+      "enabled": false,
+      "installed_apps": true,
+      "active_x": true,
+      "services": true,
+      "blocked_apps": true
+    }
+  },
+  "output": {
+    "formats": ["json", "html", "txt"],
+    "directory": "./",
+    "filename_prefix": "report"
+  },
+  "server": {
+    "enabled": false,
+    "url": "http://localhost:5000",
+    "api_endpoint": "/api/report",
+    "timeout": 30,
+    "retry_count": 3
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "[%(asctime)s] %(levelname)s: %(message)s",
+    "file": "gcb_checker.log"
+  }
+}
