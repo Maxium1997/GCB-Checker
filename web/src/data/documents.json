@@ -1,0 +1,1257 @@
+{
+ "source": "https://www.nics.nat.gov.tw/core_business/cybersecurity_defense/GCB/",
+ "base": "https://download.nics.nat.gov.tw/api/v4/file-service/UploadFile/attachfilegcb/",
+ "checked": "2026-12-10",
+ "items": [
+  {
+   "section": "說明文件",
+   "group": "作業系統說明文件",
+   "codes": [
+    "TWGCB-01-010"
+   ],
+   "title": "Microsoft Windows 11",
+   "version": "v1.1",
+   "date": "2025-11-05",
+   "files": [
+    {
+     "name": "TWGCB-01-010_Microsoft Windows 11政府組態基準說明文件v1.1_1141105.docx",
+     "sha256": "a679a0d817bad796f3934a4298a23d10af7a52fe4cb284225131a9a3565e7208",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-010_Microsoft Windows 11政府組態基準說明文件v1.1_1141105.pdf",
+     "sha256": "6321d452ac90242b6c19b8ca248920409102065382faa3d3b880e9e7b41e33d7",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "作業系統說明文件",
+   "codes": [
+    "TWGCB-01-007"
+   ],
+   "title": "Microsoft Windows Server 2016",
+   "version": "v1.3",
+   "date": "2024-12-13",
+   "files": [
+    {
+     "name": "TWGCB-01-007_Microsoft Windows Server 2016政府組態基準說明文件v1.3_1131213.docx",
+     "sha256": "97d76623660cf0ef6294132d25baecc26889ae21a118dfbc2b7d6afbff3bde30",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-007_Microsoft Windows Server 2016政府組態基準說明文件v1.3_1131213.pdf",
+     "sha256": "c21619bec631f5c4236e8ddfddc33ddb6bc43723eb96b276c6c43429cd4ae788",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "作業系統說明文件",
+   "codes": [
+    "TWGCB-01-009"
+   ],
+   "title": "Microsoft Windows Server 2019",
+   "version": "v1.2",
+   "date": "2024-12-13",
+   "files": [
+    {
+     "name": "TWGCB-01-009_Microsoft Windows Server 2019政府組態基準說明文件v1.2_1131213.docx",
+     "sha256": "1755c3c8cbddd14084e389cca72a43e8ae25be97a02b346467fa5fcdec704def",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-009_Microsoft Windows Server 2019政府組態基準說明文件v1.2_1131213.pdf",
+     "sha256": "313e4ed0a6a7912d40964b1abf911b4d0bf1d6db89f7b344fb28b8e8a6889605",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "作業系統說明文件",
+   "codes": [
+    "TWGCB-01-011"
+   ],
+   "title": "Microsoft Windows Server 2022",
+   "version": "v1.1",
+   "date": "2025-03-25",
+   "files": [
+    {
+     "name": "TWGCB-01-011_Microsoft Windows Server 2022政府組態基準說明文件v1.1_1140325.docx",
+     "sha256": "7cc4c21d76e8926c08cd494fd3a90fa68cd33ab17ede1ba89ce1912fa85b6b16",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-011_Microsoft Windows Server 2022政府組態基準說明文件v1.1_1140325.pdf",
+     "sha256": "c16f2bfbb21f7341e8e06c4d15768e5b058c25ada2560de7ce6619568b9e9a6a",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "作業系統說明文件",
+   "codes": [
+    "TWGCB-01-008"
+   ],
+   "title": "Red Hat Enterprise Linux 8",
+   "version": "v1.3",
+   "date": "2025-06-10",
+   "files": [
+    {
+     "name": "TWGCB-01-008_Red Hat Enterprise Linux 8政府組態基準說明文件v1.3_1140610.docx",
+     "sha256": "6ccca37316632983ab27847eb48a785895125bc6bf4ff11cd957546f7149be01",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-008_Red Hat Enterprise Linux 8政府組態基準說明文件v1.3_1140610.pdf",
+     "sha256": "30223c201586d96948c94207d8690d0cab79363e66f66d93f30c5b980c505b20",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "作業系統說明文件",
+   "codes": [
+    "TWGCB-01-012"
+   ],
+   "title": "Red Hat Enterprise Linux 9 (伺服器)",
+   "version": "v1.2",
+   "date": "2025-06-12",
+   "files": [
+    {
+     "name": "TWGCB-01-012_Red Hat Enterprise Linux 9政府組態基準 (伺服器)v1.2_1140612.docx",
+     "sha256": "986effd9501b1fd97776129c6691cf8fc98246bd04514347322f3337508e0e5b",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-012_Red Hat Enterprise Linux 9政府組態基準 (伺服器)v1.2_1140612.pdf",
+     "sha256": "1dd7fcfc89b3edcb49e4ae3e2f4169cb465c0f35867fbd9e42df53c0a7090ca3",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "作業系統說明文件",
+   "codes": [
+    "TWGCB-01-013"
+   ],
+   "title": "Red Hat Enterprise Linux 9 (工作站)",
+   "version": "v1.2",
+   "date": "2025-03-16",
+   "files": [
+    {
+     "name": "TWGCB-01-013_Red Hat Enterprise Linux 9政府組態基準 (工作站)v1.2_1140316.docx",
+     "sha256": "68e1d87cf4570cd707bddd308dfa0e55aab7cc277592e822b1b62ba0650fcbad",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-013_Red Hat Enterprise Linux 9政府組態基準 (工作站)v1.2_1140316.pdf",
+     "sha256": "149530832ab473f2bfa0a0277a45001b53beefe02b261d3374f3aeb961cb304f",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "作業系統說明文件",
+   "codes": [
+    "TWGCB-01-014"
+   ],
+   "title": "Ubuntu 22.04 LTS",
+   "version": "v1.2",
+   "date": "2025-05-15",
+   "files": [
+    {
+     "name": "TWGCB-01-014_Ubuntu 22.04 LTS政府組態基準說明文件v1.2_1140515.docx",
+     "sha256": "494b33048c41e196de0f6ace31ef9a100f858f234a9bed2cc43e4dfe4f413765",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-014_Ubuntu 22.04 LTS政府組態基準說明文件v1.2_1140515.pdf",
+     "sha256": "21b366569db63e18d8597a51b6e0b530c7b6a7bd6071a68cc45c3b5f8ece4124",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "作業系統說明文件",
+   "codes": [
+    "TWGCB-01-015"
+   ],
+   "title": "Apple macOS 15",
+   "version": "v1.0",
+   "date": "2026-06-26",
+   "files": [
+    {
+     "name": "TWGCB-01-015_Apple macOS 15政府組態基準說明文件v1.0_1150626.docx",
+     "sha256": "65a70d6d9d5acc8d89f4259d0332f73e0b579ed3dca723c58fed4cac9618429c",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-015_Apple macOS 15政府組態基準說明文件v1.0_1150626.pdf",
+     "sha256": "d9cb6eabff9dd50776a26be31d13f2a2be344572999a69b9ce105038ff866d9b",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "瀏覽器說明文件",
+   "codes": [
+    "TWGCB-02-003"
+   ],
+   "title": "Google Chrome",
+   "version": "v1.8",
+   "date": "2026-03-28",
+   "files": [
+    {
+     "name": "TWGCB-02-003_Google Chrome政府組態基準說明文件v1.8_1150328.docx",
+     "sha256": "1970b8a94bdeead116045076c64b94159d08c7216eee66a32d2ac16983ea4947",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-02-003_Google Chrome政府組態基準說明文件v1.8_1150328.pdf",
+     "sha256": "15eecbb251949986ff72798e70c228ebf2084c4a81dddc823919ca1136311231",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "瀏覽器說明文件",
+   "codes": [
+    "TWGCB-02-004"
+   ],
+   "title": "Mozilla Firefox",
+   "version": "v1.2",
+   "date": "2021-12-20",
+   "files": [
+    {
+     "name": "TWGCB-02-004_Mozilla Firefox政府組態基準說明文件v1.2_1101220.docx",
+     "sha256": "3cb0e4d5b52a33952e33e2cbdfb827219d6f6f1215b97a3e58da75b45dc886a9",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-02-004_Mozilla Firefox政府組態基準說明文件v1.2_1101220.pdf",
+     "sha256": "15ec672fa228e6e353103cd52c13a9b6b9b12df50de643325fd69eafdfdebfe5",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "瀏覽器說明文件",
+   "codes": [
+    "TWGCB-02-006"
+   ],
+   "title": "Microsoft Edge",
+   "version": "v1.1",
+   "date": "2024-12-13",
+   "files": [
+    {
+     "name": "TWGCB-02-006_Microsoft Edge政府組態基準說明文件v1.1_1131213.docx",
+     "sha256": "198fefb8e69a1941301579f6650c198d0243013b5e3757a854cff8eb3a0feec3",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-02-006_Microsoft Edge政府組態基準說明文件v1.1_1131213.pdf",
+     "sha256": "ec4684fa4fe58651364cd95e06bebc796e9bfbe907ff266c0a7ce57aaa42abdb",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "瀏覽器說明文件",
+   "codes": [
+    "TWGCB-02-007"
+   ],
+   "title": "Safari",
+   "version": "v1.0",
+   "date": "2026-06-26",
+   "files": [
+    {
+     "name": "TWGCB-02-007_Safari政府組態基準說明文件v1.0_1150626.docx",
+     "sha256": "059f6f9946d25500901dd38e1387c29d3253aa84bf7640ffe28c027b9d611c69",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-02-007_Safari政府組態基準說明文件v1.0_1150626.pdf",
+     "sha256": "a827e6c55901f2c5aa7b151f76a7e832bed7daf0770f32cf56b3611802d56487",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "網通設備說明文件",
+   "codes": [
+    "TWGCB-03-001"
+   ],
+   "title": "無線網路",
+   "version": "v1.2",
+   "date": "2022-01-06",
+   "files": [
+    {
+     "name": "TWGCB-03-001_無線網路政府組態基準說明文件v1.2_1110106.docx",
+     "sha256": "1d54e0efe66b67f0d60618c33b233e88f7bd6139a033a67dbaabe9d785899d4a",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-03-001_無線網路政府組態基準說明文件v1.2_1110106.pdf",
+     "sha256": "a9b79c1be500da330c6106de25f21cc0687aba3e3a5f7b67ded75d319435921e",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "網通設備說明文件",
+   "codes": [
+    "TWGCB-03-004"
+   ],
+   "title": "Cisco Firewall",
+   "version": "v1.2",
+   "date": "2022-03-03",
+   "files": [
+    {
+     "name": "TWGCB-03-004_Cisco Firewall政府組態基準說明文件v1.2_1110303.docx",
+     "sha256": "5b6e714a482f9a73befe9bf1c5f4c8b2ccc2650d7fc1668a0aec97f615793771",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-03-004_Cisco Firewall政府組態基準說明文件v1.2_1110303.pdf",
+     "sha256": "5d7832ff1d6ad9e40de5385739f4a44afd6fa745b875ecf986d656b7c8dafd39",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "網通設備說明文件",
+   "codes": [
+    "TWGCB-03-005"
+   ],
+   "title": "Palo Alto Firewall 11",
+   "version": "v1.1",
+   "date": "2025-10-21",
+   "files": [
+    {
+     "name": "TWGCB-03-005_Palo Alto Firewall 11政府組態基準說明文件v1.1_1141021.docx",
+     "sha256": "b42e15d8b6c103b9306c4734662d0d8669407c3f750c0e915faf5f3ec5490bbb",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-03-005_Palo Alto Firewall 11政府組態基準說明文件v1.1_1141021.pdf",
+     "sha256": "1640844b7627105cc5c27857a77afb0b376a76a5988f4733a191baa51b74d054",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "網通設備說明文件",
+   "codes": [
+    "TWGCB-03-006"
+   ],
+   "title": "Fortinet Fortigate 7",
+   "version": "v1.0",
+   "date": "2026-06-26",
+   "files": [
+    {
+     "name": "TWGCB-03-006_Fortinet Fortigate 7政府組態基準說明文件v1.0_1150626.docx",
+     "sha256": "999c255b1d9dcfc0c8c9c98c2ac27349f8841f9993317e99306db740311de558",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-03-006_Fortinet Fortigate 7政府組態基準說明文件v1.0_1150626.pdf",
+     "sha256": "6ebab841a501bc06c0fbbfb3170f912b3a8728850d11df6fdec243047d0c4c8d",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "應用程式說明文件",
+   "codes": [
+    "TWGCB-04-007"
+   ],
+   "title": "Apache HTTP Server 2.4",
+   "version": "v1.2",
+   "date": "2022-12-26",
+   "files": [
+    {
+     "name": "TWGCB-04-007_Apache HTTP Server 2.4政府組態基準說明文件v1.2_1111226.docx",
+     "sha256": "db23f705e8ecde7ffe890f33443ee6caae11dba31a78371ed77c1b4e04e09022",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-007_Apache HTTP Server 2.4政府組態基準說明文件v1.2_1111226.pdf",
+     "sha256": "03863812e3c0d3e95f3f1e411e86d4045531ad85e57efe2cea970ca6def8cc4d",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "應用程式說明文件",
+   "codes": [
+    "TWGCB-04-008"
+   ],
+   "title": "Microsoft SQL Server 2016",
+   "version": "v1.0",
+   "date": "2021-09-24",
+   "files": [
+    {
+     "name": "TWGCB-04-008_Microsoft SQL Server 2016政府組態基準說明文件v1.0_1100924.docx",
+     "sha256": "0cfb577629c85bae1dae64ac333e1d1eb78a06b10d257254cc1223cc9c9f1205",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-008_Microsoft SQL Server 2016政府組態基準說明文件v1.0_1100924.pdf",
+     "sha256": "435b8843ebeaaf76d45cda5b011dabca6e0a0e92a8f5aa4adb5c43edcbdf18fd",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "應用程式說明文件",
+   "codes": [
+    "TWGCB-04-012"
+   ],
+   "title": "Openfind雲端電子郵件(EaaS)",
+   "version": "v1.0",
+   "date": "2024-09-30",
+   "files": [
+    {
+     "name": "TWGCB-04-012_Openfind雲端電子郵件(EaaS)政府組態基準說明文件v1.0_1130930.docx",
+     "sha256": "6a9586caf5ece6d91d077843c2262ef2f0054c3f00ca1134b9678960772c04f5",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-012_Openfind雲端電子郵件(EaaS)政府組態基準說明文件v1.0_1130930.pdf",
+     "sha256": "f487132cba661d20c1c48786074da25e94940e231970ba577b80c9a6c53d9a84",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "應用程式說明文件",
+   "codes": [
+    "TWGCB-04-013"
+   ],
+   "title": "Apache Tomcat 10",
+   "version": "v1.1",
+   "date": "2024-12-13",
+   "files": [
+    {
+     "name": "TWGCB-04-013_Apache Tomcat 10政府組態基準說明文件v1.1_1131213.docx",
+     "sha256": "b6aaa017e6590ccf68cce53b4b8dbc26f8a8539e97e00ab239a043ba87697f1a",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-013_Apache Tomcat 10政府組態基準說明文件v1.1_1131213.pdf",
+     "sha256": "c6527cb3c01d190bdea5f49e50da2e3dfe09a58a014e570b80cabfba505b58d8",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "應用程式說明文件",
+   "codes": [
+    "TWGCB-04-014"
+   ],
+   "title": "Microsoft IIS 10",
+   "version": "v1.3",
+   "date": "2026-07-06",
+   "files": [
+    {
+     "name": "TWGCB-04-014_Microsoft IIS 10政府組態基準說明文件v1.3_1150706.docx",
+     "sha256": "3cc1d46f12ebb99bcdb5ce73068f4d52ad2d61e6024c496b4b91097b0d9eeca2",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-014_Microsoft IIS 10政府組態基準說明文件v1.3_1150706.pdf",
+     "sha256": "2c4b767259384d966198b14a0b04b2b83a4399bbdcef684596c7f656169f1112",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "雲端服務說明文件",
+   "codes": [
+    "TWGCB-05-001"
+   ],
+   "title": "AWS基礎環境",
+   "version": "v1.0",
+   "date": "2026-06-26",
+   "files": [
+    {
+     "name": "TWGCB-05-001_AWS基礎環境政府組態基準說明文件v1.0_1150626.docx",
+     "sha256": "545e90ec02aece60292713fbd53e6586bce94a22c1ddeab0a10d6f6497a053aa",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-05-001_AWS基礎環境政府組態基準說明文件v1.0_1150626.pdf",
+     "sha256": "dffe7fd304f5c566283b4064b8a7d09ab2a114e8dad2c09f4eef39016c6dbf75",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "帳戶原則與精細密碼原則設定說明",
+   "codes": [],
+   "title": "帳戶原則與更細緻的密碼原則設定說明",
+   "version": "v0.3",
+   "date": "2025-10-24",
+   "files": [
+    {
+     "name": "政府組態基準GCB_帳戶原則與更細緻的密碼原則設定說明v0.3_1141024.pdf",
+     "sha256": "f78eb42754649751230c69c6f60e900727c01b6ecd3348dd87e99614f8c94dc6",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "TWGCB-ID說明",
+   "codes": [],
+   "title": "TWGCB-ID說明文件",
+   "version": "v1.2",
+   "date": "2025-10-27",
+   "files": [
+    {
+     "name": "政府組態基準GCB_TWGCB-ID說明文件v1.2_1141027.docx",
+     "sha256": "e2a23e412f1d87d48219cdd219f9fb982ba0378bcedd61a0a5ce8917a32fb741",
+     "type": "docx"
+    },
+    {
+     "name": "政府組態基準GCB_TWGCB-ID說明文件v1.2_1141027.pdf",
+     "sha256": "0ade6d9f6350e47dc100c7b30179ceea9601f7efb47db00f2b413b0dde56099e",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "說明文件",
+   "group": "TWGCB-ID對照表",
+   "codes": [],
+   "title": "TWGCB-ID對照表",
+   "version": "v1.6",
+   "date": "2025-10-21",
+   "files": [
+    {
+     "name": "政府組態基準GCB_TWGCB-ID對照表v1.6_1141021.xlsx",
+     "sha256": "8e117b2ceb62ebe1a9efe7aea9ad41c07991ba51b64249bae16c4ddd54b0eb0b",
+     "type": "xlsx"
+    },
+    {
+     "name": "政府組態基準GCB_TWGCB-ID對照表v1.6_1141021.pdf",
+     "sha256": "2adf7cea77500cba80ee4bbdb2f81c46daac6e8d79529446061b1adfff3c961e",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "部署資源",
+   "group": "作業系統GPO檔",
+   "codes": [],
+   "title": "Windows11-gpos",
+   "version": "v1.2",
+   "date": "2025-11-06",
+   "files": [
+    {
+     "name": "GCB-Windows11-gposv1.2_1141106.zip",
+     "sha256": "5c8bd3e56e115862504339e9867f9b3e2295ddac5996b66bab9f3afacd8a2eb5",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "部署資源",
+   "group": "作業系統GPO檔",
+   "codes": [],
+   "title": "WindowsServer2016-gpos",
+   "version": "v1.2",
+   "date": "2024-12-13",
+   "files": [
+    {
+     "name": "GCB-WindowsServer2016-gposv1.2_1131213.zip",
+     "sha256": "706c14c795b9806aced0225eec24598530355505c64d9c29286362c5999f941a",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "部署資源",
+   "group": "作業系統GPO檔",
+   "codes": [],
+   "title": "WindowsServer2019-gpos",
+   "version": "v1.2",
+   "date": "2024-12-13",
+   "files": [
+    {
+     "name": "GCB-WindowsServer2019-gposv1.2_1131213.zip",
+     "sha256": "92e636a5363a8517fb173184df7e296460ad6deeddbf2374f5ded53d2d790dbe",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "部署資源",
+   "group": "作業系統GPO檔",
+   "codes": [],
+   "title": "WindowsServer2022-gpos",
+   "version": "v1.1",
+   "date": "2025-03-25",
+   "files": [
+    {
+     "name": "GCB-WindowsServer2022-gposv1.1_1140325.zip",
+     "sha256": "e45a5f065b4205d9edd7ddbacf6f3818792a620d18467761102a4a8860db4d95",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "部署資源",
+   "group": "瀏覽器GPO檔",
+   "codes": [],
+   "title": "GoogleChrome-gpos",
+   "version": "v1.4",
+   "date": "2026-03-06",
+   "files": [
+    {
+     "name": "GCB-GoogleChrome-gposv1.4_1150306.zip",
+     "sha256": "7c6b95a1075b5beee1ba1f38321863f09c0b1827aa097472d3857cfd2f633bbe",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "部署資源",
+   "group": "瀏覽器GPO檔",
+   "codes": [],
+   "title": "MicrosoftEdge-gpos",
+   "version": "v1.1",
+   "date": "2024-12-13",
+   "files": [
+    {
+     "name": "GCB-MicrosoftEdge-gposv1.1_1131213.zip",
+     "sha256": "bcf8102d30cc3383eb759faf4229f5f965d435abc8f2470303ee7b354b33cda7",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "部署資源",
+   "group": "Mozilla Firefox部署設定檔",
+   "codes": [],
+   "title": "Mozilla Firefox部署設定檔",
+   "version": "v1.1",
+   "date": "2021-12-20",
+   "files": [
+    {
+     "name": "GCB-Mozilla Firefox部署設定檔v1.1_1101220.zip",
+     "sha256": "ff3c23fe74c341a7d5e556c3953a07fcee9085711cce9c256590501424914e42",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "部署資源",
+   "group": "政策範本檔",
+   "codes": [],
+   "title": "Microsoft Windows 11政策範本檔",
+   "version": "v1.0",
+   "date": "2025-11-06",
+   "files": [
+    {
+     "name": "GCB-Microsoft Windows 11政策範本檔v1.0_1141106.zip",
+     "sha256": "a97aad0b74142f0e997006dcb3bda833e2023bdc3ce0e3eb04850ce9b4699f02",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "部署資源",
+   "group": "政策範本檔",
+   "codes": [],
+   "title": "Google Chrome政策範本檔",
+   "version": "v1.5",
+   "date": "2026-03-06",
+   "files": [
+    {
+     "name": "GCB-Google Chrome政策範本檔v1.5_1150306.zip",
+     "sha256": "42219c0a1ad59475a1d9aebfaf133eca09989309765c3c20af6d9c924d982560",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "部署資源",
+   "group": "政策範本檔",
+   "codes": [],
+   "title": "Microsoft Edge政策範本檔",
+   "version": "v1.1",
+   "date": "2024-12-13",
+   "files": [
+    {
+     "name": "GCB-Microsoft Edge政策範本檔v1.1_1131213.zip",
+     "sha256": "c950c2d100993c13b77025bf9b02e06e4619e8e0255f5a57bed37fe8e85e14c3",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "部署資源",
+   "group": "LocalGPO安裝程式",
+   "codes": [],
+   "title": "LocalGPO安裝程式",
+   "version": "v1.0",
+   "date": "2021-04-06",
+   "files": [
+    {
+     "name": "GCB-LocalGPO安裝程式v1.0_1100406.zip",
+     "sha256": "021488d50ef09926e7fada41a4d3d7078a2963074b7414add18418d8dc4b2d11",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "作業系統",
+   "codes": [
+    "TWGCB-01-001",
+    "TWGCB-02-001"
+   ],
+   "title": "Microsoft Windows 7與IE8",
+   "version": "v1.9",
+   "date": "2019-12-24",
+   "files": [
+    {
+     "name": "TWGCB-01-001_TWGCB-02-001_Microsoft Windows 7與IE8政府組態基準說明文件v1.9_1081224.docx",
+     "sha256": "24695a4943e0cd26364b15738d51a7b63c520b6ec55dbe19e6de0771385749ea",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-001_TWGCB-02-001_Microsoft Windows 7與IE8政府組態基準說明文件v1.9_1081224.pdf",
+     "sha256": "00c4d59618355c807e956565e7bc0eec70abb41b468ddf7a5ca73d87da95f0df",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-Windows7-gposv1.0_1081224.zip",
+     "sha256": "1376e81f8329f361d79d344be775d5637dc1a5665c606d601d80f5dc637aaf72",
+     "type": "zip"
+    },
+    {
+     "name": "GCB-IE8-gposv1.0_1081224.zip",
+     "sha256": "681bfbdf61eacbe47863c7a3dac1761536a676fc4c902c42e88430e235c339d3",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "作業系統",
+   "codes": [
+    "TWGCB-01-004"
+   ],
+   "title": "Microsoft Windows 8.1",
+   "version": "v1.7",
+   "date": "2022-01-06",
+   "files": [
+    {
+     "name": "TWGCB-01-004_Microsoft Windows 8.1政府組態基準說明文件v1.7_1110106.docx",
+     "sha256": "1bacdd2fd5569282dc3f7958f0bd0b5f565bbf9495655f656470fa700cb4ea5a",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-004_Microsoft Windows 8.1政府組態基準說明文件v1.7_1110106.pdf",
+     "sha256": "aa7d72cc2e2ad95a222087657ae20ca0e861851b05fdcad62613aafad2e28b3d",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-Windows8.1-gposv1.0_1070129.zip",
+     "sha256": "7ffa33d282b3e6df64bc53b5e5ff2820b66e38e7e1d09d83551aa80bc93d56c8",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "作業系統",
+   "codes": [
+    "TWGCB-01-005"
+   ],
+   "title": "Microsoft Windows 10",
+   "version": "v1.4",
+   "date": "2021-12-20",
+   "files": [
+    {
+     "name": "TWGCB-01-005_Microsoft Windows 10政府組態基準說明文件v1.4_1101220.docx",
+     "sha256": "92a792703d743a62d823c96db6c94b2d70193b6295e8d6a32da6ddb8359d72aa",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-005_Microsoft Windows 10政府組態基準說明文件v1.4_1101220.pdf",
+     "sha256": "c2b49e8b43d8ed1bdb9fc1cd07e5ee0d2eb2fa3177d54a29ed945e51e8d24953",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-Windows10-gposv1.3_1130315.zip",
+     "sha256": "3aec2684a0fba642f0c1d17be3df58528cd98037eaaad37950822fb3a466215c",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "作業系統",
+   "codes": [
+    "TWGCB-01-002"
+   ],
+   "title": "Microsoft Windows Server 2008 R2 SP1(網域控制站)",
+   "version": "v1.7",
+   "date": "2019-12-24",
+   "files": [
+    {
+     "name": "TWGCB-01-002_Microsoft Windows Server 2008 R2 SP1(網域控制站)政府組態基準說明文件v1.7_1081224.docx",
+     "sha256": "5f1413498f9ef8cbb73a90b596a27370696a411f8052970a6334ece0499b565b",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-002_Microsoft Windows Server 2008 R2 SP1(網域控制站)政府組態基準說明文件v1.7_1081224.pdf",
+     "sha256": "6b2d60481eed9fd4a441c46c7af0006e738070141cabd82973414d19ce01b04a",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-WindowsServer2008R2SP1-gposv1.0_1081224.zip",
+     "sha256": "d0542bafb56177c9a55b60685d6039b298df54e1b496725ff8b288d312324efe",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "作業系統",
+   "codes": [
+    "TWGCB-01-006"
+   ],
+   "title": "Microsoft Windows Server 2012 R2",
+   "version": "v1.2",
+   "date": "2021-12-20",
+   "files": [
+    {
+     "name": "TWGCB-01-006_Microsoft Windows Server 2012 R2政府組態基準說明文件v1.2_1101220.docx",
+     "sha256": "650c9af9b14946fc7da87680abf9ce1ea03176b75cadeb0a8d97f6b3b99507f6",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-006_Microsoft Windows Server 2012 R2政府組態基準說明文件v1.2_1101220.pdf",
+     "sha256": "a4cabbd5a9b7df76a5fbb3e6ec41b185d80d073a935a901c85a8fd4c514925ae",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-WindowsServer2012R2-gposv1.2_1110124.zip",
+     "sha256": "3090de4c669775603a3c5b2bdd67bc8038e665f2fb5e2edf92dffe209ed386ab",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "作業系統",
+   "codes": [
+    "TWGCB-01-003"
+   ],
+   "title": "Red Hat Enterprise Linux 5",
+   "version": "v1.1",
+   "date": "2019-12-24",
+   "files": [
+    {
+     "name": "TWGCB-01-003_Red Hat Enterprise Linux 5政府組態基準說明文件v1.1_1081224.docx",
+     "sha256": "1b694d253890ea64224f55fa9813e409669e81958c7befd7dd49eaebdd8afde0",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-01-003_Red Hat Enterprise Linux 5政府組態基準說明文件v1.1_1081224.pdf",
+     "sha256": "8eab9f706c4157a4e6a9d9199026c881006eaf3222c028f4f5705d8f3c4091fa",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "瀏覽器",
+   "codes": [
+    "TWGCB-02-005"
+   ],
+   "title": "Microsoft Edge Legacy",
+   "version": "v1.2",
+   "date": "2022-03-03",
+   "files": [
+    {
+     "name": "TWGCB-02-005_Microsoft Edge Legacy政府組態基準說明文件v1.2_1110303.docx",
+     "sha256": "c27bee492ace740b2a525ab719d2430ec7df72fabafa26fe953deac27c7801c9",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-02-005_Microsoft Edge Legacy政府組態基準說明文件v1.2_1110303.pdf",
+     "sha256": "79cc2c0bc74a716b5bd6d38dcb73fd6ec82296a4b6d3879b9bb59b3672c66658",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-MicrosoftEdgeLegacy-gposv1.1_1110303.zip",
+     "sha256": "5204c02fcda21fbd06693c9e4c23fdaf9a8c8d1a84f6ccec3aa4d079cc46fcd7",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "瀏覽器",
+   "codes": [
+    "TWGCB-02-002"
+   ],
+   "title": "Microsoft Internet Explorer 11",
+   "version": "v1.3",
+   "date": "2022-01-06",
+   "files": [
+    {
+     "name": "TWGCB-02-002_Microsoft Internet Explorer 11政府組態基準說明文件v1.3_1110106.docx",
+     "sha256": "955e40fda3c84b5386d5f554dc72883e44c3d9ae3a1827023852312c31e9f21e",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-02-002_Microsoft Internet Explorer 11政府組態基準說明文件v1.3_1110106.pdf",
+     "sha256": "5fe79a65c602480e701d1ff4647c2f64524c3f62e40b56934726c93db7da6657",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-IE11-gposv1.0_1050408.zip",
+     "sha256": "4a43c5ae1329bfd9d45553011c0e399015e8a695698a6faeaa43c8153d4f996d",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "網通設備",
+   "codes": [
+    "TWGCB-03-002"
+   ],
+   "title": "Juniper Firewall",
+   "version": "v1.2",
+   "date": "2022-01-06",
+   "files": [
+    {
+     "name": "TWGCB-03-002_Juniper Firewall政府組態基準說明文件v1.2_1110106.docx",
+     "sha256": "69cd5c38519e75c02aaab426924ff7b535d64adab472e9e2a30a5b2f43fc59de",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-03-002_Juniper Firewall政府組態基準說明文件v1.2_1110106.pdf",
+     "sha256": "8180ca1da2090cc76d528a703bce06ee1f4af4def5c2e53c818839cbebc5f9ac",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "網通設備",
+   "codes": [
+    "TWGCB-03-003"
+   ],
+   "title": "Fortinet Fortigate",
+   "version": "v1.3",
+   "date": "2021-12-20",
+   "files": [
+    {
+     "name": "TWGCB-03-003_Fortinet Fortigate政府組態基準說明文件v1.3_1101220.docx",
+     "sha256": "61c68f02d536c157b2d8c717c586fc178c48c310c6fcdbd153ff0c010af98602",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-03-003_Fortinet Fortigate政府組態基準說明文件v1.3_1101220.pdf",
+     "sha256": "103d5002468c829572b1d8b8970897df28dc10f2d6b322135714c4e4e3f89e23",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "應用程式",
+   "codes": [
+    "TWGCB-04-001"
+   ],
+   "title": "Exchange Server 2013",
+   "version": "v1.3",
+   "date": "2023-05-03",
+   "files": [
+    {
+     "name": "TWGCB-04-001_Exchange Server 2013政府組態基準說明文件v1.3_1120503.docx",
+     "sha256": "ff16f532b05f7e49aa440f248d92b3db8c0acc28205d4358f10b656b159e9676",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-001_Exchange Server 2013政府組態基準說明文件v1.3_1120503.pdf",
+     "sha256": "0f7f0b9375a61cc046fd5a30e513e5d2537c6c9ffdf501374059bef0e2c23542",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "應用程式",
+   "codes": [
+    "TWGCB-04-002"
+   ],
+   "title": "Microsoft IIS 8.5",
+   "version": "v1.2",
+   "date": "2022-03-03",
+   "files": [
+    {
+     "name": "TWGCB-04-002_Microsoft IIS 8.5政府組態基準說明文件v1.2_1110303.docx",
+     "sha256": "9836a14ac2cccc012c1289c3ad411adb963a00dbe65471e198aa40b249efbb00",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-002_Microsoft IIS 8.5政府組態基準說明文件v1.2_1110303.pdf",
+     "sha256": "14871fd566d8b55757c7f7fd00eb489dd8b2e3241d56d1f78ed874c48deff5be",
+     "type": "pdf"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "應用程式",
+   "codes": [
+    "TWGCB-04-003"
+   ],
+   "title": "Microsoft Word 2016",
+   "version": "v1.2",
+   "date": "2022-12-26",
+   "files": [
+    {
+     "name": "TWGCB-04-003_Microsoft Word 2016政府組態基準說明文件v1.2_1111226.docx",
+     "sha256": "236a8a0258181f4bcd505922ff403c925be92c51771c4ec9f9c4aca7a40823b6",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-003_Microsoft Word 2016政府組態基準說明文件v1.2_1111226.pdf",
+     "sha256": "05a91386ef71b436878b966661e30ab6fc71b6684b752e254e03cea07812a89a",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-Word2016-gposv1.1_1111226.zip",
+     "sha256": "bfe00488b2ad9bda6a8e1b8252dbd39308fa0179aad27b60bd088cd86b752737",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "應用程式",
+   "codes": [
+    "TWGCB-04-004"
+   ],
+   "title": "Microsoft PowerPoint 2016",
+   "version": "v1.2",
+   "date": "2022-12-26",
+   "files": [
+    {
+     "name": "TWGCB-04-004_Microsoft PowerPoint 2016政府組態基準說明文件v1.2_1111226.docx",
+     "sha256": "36bc6426a10097fea3815b55b8fa20a09e75dd30acc5e50587976932a6197584",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-004_Microsoft PowerPoint 2016政府組態基準說明文件v1.2_1111226.pdf",
+     "sha256": "125f7a34a2939400de486d3afde4faf3420d53e6305a10dc22b383695ad25cee",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-PowerPoint2016-gposv1.1_1111226.zip",
+     "sha256": "261a806abe05871473579b3f1f5302922524b1a5b7aa2b0402ebdcbc05aa0898",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "應用程式",
+   "codes": [
+    "TWGCB-04-005"
+   ],
+   "title": "Microsoft Excel 2016",
+   "version": "v1.2",
+   "date": "2022-12-26",
+   "files": [
+    {
+     "name": "TWGCB-04-005_Microsoft Excel 2016政府組態基準說明文件v1.2_1111226.docx",
+     "sha256": "db44f4daabc79186caa2ada0b961a11d0d8b5f40d6fd1ad2c24a2274ac312396",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-005_Microsoft Excel 2016政府組態基準說明文件v1.2_1111226.pdf",
+     "sha256": "a7afcbf0980effcc5f72586994fd733e0a7a0c94b8f552a772312d9ee44de863",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-Excel2016-gposv1.1_1111226.zip",
+     "sha256": "1a1da17e74a8655f0068a659e49a2b88e4e2f05081c96bb8aad2ff4c198468cb",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "應用程式",
+   "codes": [
+    "TWGCB-04-006"
+   ],
+   "title": "Microsoft Outlook 2016",
+   "version": "v1.2",
+   "date": "2022-12-26",
+   "files": [
+    {
+     "name": "TWGCB-04-006_Microsoft Outlook 2016政府組態基準說明文件v1.2_1111226.docx",
+     "sha256": "1cd4e2c2c476224146c79dbfe617e977bd3514037fcf8275336e531d863a47b1",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-006_Microsoft Outlook 2016政府組態基準說明文件v1.2_1111226.pdf",
+     "sha256": "f230872c571875a7b13cb68eb66b93bbf22c80066c53086bcb2526f56c200a4e",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-Outlook2016-gposv1.1_1111226.zip",
+     "sha256": "693b3e97007a88c7357241c18a6e2f6c145c25ec42303b96b7ce202eca1e0d78",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "應用程式",
+   "codes": [],
+   "title": "Microsoft Office 2016政策範本檔",
+   "version": "v1.0",
+   "date": "2020-10-19",
+   "files": [
+    {
+     "name": "GCB-Microsoft Office 2016政策範本檔v1.0_1091019.zip",
+     "sha256": "f4bec108452e443f616ccac55e1d0c9b5b09a1bb5e68aaf29084c3bccea7d058",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "應用程式",
+   "codes": [
+    "TWGCB-04-009"
+   ],
+   "title": "Microsoft Word 2019",
+   "version": "v1.1",
+   "date": "2024-12-13",
+   "files": [
+    {
+     "name": "TWGCB-04-009_Microsoft Word 2019政府組態基準說明文件v1.1_1131213.docx",
+     "sha256": "ee8bde371657efd441955df183784ba10e0efd9078753ac96a27338a1a68a12b",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-009_Microsoft Word 2019政府組態基準說明文件v1.1_1131213.pdf",
+     "sha256": "dff9c2b0b1f3f3bc4673b4e022eae0247b4be9334fdbd47fd642dccff9a5cc66",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-Word2019-gposv1.1_1131213.zip",
+     "sha256": "8913a5fab7644efe2ab1b018d4b6ba81723429c19b39e12d20296f0478764b57",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "應用程式",
+   "codes": [
+    "TWGCB-04-010"
+   ],
+   "title": "Microsoft PowerPoint 2019",
+   "version": "v1.1",
+   "date": "2024-12-13",
+   "files": [
+    {
+     "name": "TWGCB-04-010_Microsoft PowerPoint 2019政府組態基準說明文件v1.1_1131213.docx",
+     "sha256": "53359a54a713ba2bf07823fee8dc84bbade3d9061c2d67bc6fa6cf679ffd5b0c",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-010_Microsoft PowerPoint 2019政府組態基準說明文件v1.1_1131213.pdf",
+     "sha256": "f14a54eea68fd56cd787f61567e6c3defbd92180c306e4896fdbae2ec3087201",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-PowerPoint2019-gposv1.1_1131213.zip",
+     "sha256": "21bfbac75a004b59e3b1ad624275577b9009579a38c4b3b9b17e260e89cc2282",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "應用程式",
+   "codes": [
+    "TWGCB-04-011"
+   ],
+   "title": "Microsoft Excel 2019",
+   "version": "v1.1",
+   "date": "2024-12-13",
+   "files": [
+    {
+     "name": "TWGCB-04-011_Microsoft Excel 2019政府組態基準說明文件v1.1_1131213.docx",
+     "sha256": "9f4945a321b63dd31960caf970f907d3ca72678bba4c4e161b05c56daffebee9",
+     "type": "docx"
+    },
+    {
+     "name": "TWGCB-04-011_Microsoft Excel 2019政府組態基準說明文件v1.1_1131213.pdf",
+     "sha256": "3bbc83e32f7f3681d3f5deef09845e64e6b13846fc4ab70c81931719c0f5e60b",
+     "type": "pdf"
+    },
+    {
+     "name": "GCB-Excel2019-gposv1.1_1131213.zip",
+     "sha256": "bce3dde3361d573b12f3b62228a7bd0726dec9a6443476ae94e3ac9cccca07f6",
+     "type": "zip"
+    }
+   ]
+  },
+  {
+   "section": "終止支援",
+   "group": "應用程式",
+   "codes": [],
+   "title": "Microsoft Office 2019政策範本檔",
+   "version": "v1.1",
+   "date": "2024-12-13",
+   "files": [
+    {
+     "name": "GCB-Microsoft Office 2019政策範本檔v1.1_1131213.zip",
+     "sha256": "7f0acff6aa7502d0644ca8611fdf851e3c70602b9a95fea031acf5c0ae47b7b2",
+     "type": "zip"
+    }
+   ]
+  }
+ ]
+}

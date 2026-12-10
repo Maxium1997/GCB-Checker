@@ -1,0 +1,56 @@
+name: agent
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -r requirements-dev.txt
+
+      - name: Unit tests
+        run: python -m pytest -q
+
+      - name: Build EXE
+        run: pyinstaller --noconfirm GCBChecker.spec
+
+      - name: Smoke test on a real Windows machine
+        shell: pwsh
+        run: |
+          .\dist\GCBChecker.exe --offline --no-pause --pack TWGCB-01-010 --pack TWGCB-02-006 --out smoke
+          if ($LASTEXITCODE -ne 0) { throw "GCBChecker exit $LASTEXITCODE" }
+          foreach ($f in Get-ChildItem smoke\*.json) {
+            $r = Get-Content $f -Raw -Encoding utf8 | ConvertFrom-Json
+            Write-Host "$($f.Name): $($r.summary | ConvertTo-Json -Compress)"
+            $r.results | Where-Object status -eq 'error' | Select-Object -First 20 | Format-Table id, detail -AutoSize | Out-String -Width 200 | Write-Host
+            if ($r.summary.error -gt 0) { throw "$($f.Name) has $($r.summary.error) errors" }
+          }
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force pkg\GCBChecker\rules | Out-Null
+          Copy-Item dist\GCBChecker.exe pkg\GCBChecker\
+          Copy-Item rules\packs\*.json pkg\GCBChecker\rules\
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GCBChecker
+          path: pkg
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-report
+          path: smoke

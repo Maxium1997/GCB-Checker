@@ -1,0 +1,97 @@
+import { html, raw } from "hono/html";
+import type { HtmlEscapedString } from "hono/utils/html";
+import type { User } from "../env";
+
+type Content = HtmlEscapedString | Promise<HtmlEscapedString>;
+
+const CSS = `
+:root{--bg:#f7f9fa;--panel:#fff;--ink:#1f3038;--mute:#5d6f77;--line:#dde4e7;--accent:#0d7480;--accent-soft:#e3f0f1;
+--pass:#2f7d4f;--fail:#b4402f;--error:#a8730f;--manual:#53607a;--na:#8a969b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Host Grotesk","Noto Sans TC",system-ui,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.bar{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:28px}
+.brand{font-weight:700;font-size:18px;color:var(--ink);letter-spacing:.02em}
+nav{display:flex;gap:20px;flex:1}nav a{color:var(--mute)}nav a.on{color:var(--ink);font-weight:600}
+.who{color:var(--mute);font-size:13px}
+main{max-width:1180px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:26px;margin:0 0 20px;font-weight:650}h2{font-size:18px;margin:32px 0 12px;font-weight:650}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card h3{margin:0 0 6px;font-size:16px}.card p{margin:0;color:var(--mute)}
+a.card{display:block;color:var(--ink)}a.card:hover{border-color:var(--accent);text-decoration:none}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:24px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat b{display:block;font-size:26px;font-weight:650}.stat span{color:var(--mute);font-size:13px}
+.stat.pass b{color:var(--pass)}.stat.fail b{color:var(--fail)}.stat.error b{color:var(--error)}.stat.manual b{color:var(--manual)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{overflow-wrap:anywhere;padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#eef3f5;font-weight:600;font-size:13px;color:var(--mute);white-space:nowrap}
+tr:last-child td{border-bottom:0}td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.pre{white-space:pre-line}td.mono,.mono{overflow-wrap:normal;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.tag.pass{background:#e2f1e8;color:var(--pass)}.tag.fail{background:#f8e5e1;color:var(--fail)}
+.tag.error{background:#f7eedb;color:var(--error)}.tag.manual{background:#e6e9f0;color:var(--manual)}.tag.na{background:#eef0f1;color:var(--na)}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}.btn.ghost{background:var(--accent-soft);color:var(--accent)}
+.btn.small{padding:4px 10px;font-size:13px}
+form.inline{display:inline}
+input[type=text],input[type=email],input[type=search],select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 14px;cursor:pointer;color:var(--mute)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nw{white-space:nowrap}td.pre.nw{white-space:pre}
+.mute{color:var(--mute)}.small{font-size:13px}
+ol.steps{padding-left:20px}ol.steps li{margin:6px 0}
+.notice{background:var(--accent-soft);border-radius:10px;padding:12px 16px;margin:12px 0}
+.delta-up{color:var(--pass)}.delta-down{color:var(--fail)}
+`;
+
+export function layout(title: string, active: string, user: User | null, body: Content) {
+  const link = (href: string, key: string, label: string) =>
+    html`<a href="${href}" class="${active === key ? "on" : ""}">${label}</a>`;
+  return html`<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title} · TWGCB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>${raw(CSS)}</style>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="/">TWGCB</a>
+<nav>${link("/", "home", "首頁")}${link("/download", "download", "檢測程式")}${link("/docs", "docs", "文件中心")}${link("/manage", "manage", "單位管理")}</nav>
+${user ? html`<span class="who">${user.email}</span>` : ""}
+</div></header>
+<main>${body}</main>
+</body>
+</html>`;
+}
+
+export function statusTag(status: string) {
+  const label: Record<string, string> = { pass: "符合", fail: "不符合", error: "異常", manual: "人工確認", na: "不適用" };
+  return html`<span class="tag ${status}">${label[status] ?? status}</span>`;
+}
+
+export function summaryCards(s: { total: number; pass: number; fail: number; error: number; manual: number }) {
+  return html`<div class="stats">
+<div class="stat"><b>${s.total}</b><span>全部檢查規則</span></div>
+<div class="stat pass"><b>${s.pass}</b><span>符合</span></div>
+<div class="stat fail"><b>${s.fail}</b><span>不符合</span></div>
+<div class="stat error"><b>${s.error}</b><span>異常</span></div>
+${s.manual ? html`<div class="stat manual"><b>${s.manual}</b><span>人工確認</span></div>` : ""}
+</div>`;
+}
+
+/** 台北時間顯示 */
+export function fmtTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const t = new Date(d.getTime() + 8 * 3600_000).toISOString();
+  return `${t.slice(0, 10)} ${t.slice(11, 16)}`;
+}

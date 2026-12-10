@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "twgcbtool",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "routes": [{ "pattern": "twgcb.dotwebsite.cc", "custom_domain": true }],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "twgcb-db",
+      "database_id": "1a1ae9b8-fd8b-4cf3-89b4-6484d85e02c8",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "twgcb-storage" }],
+  "triggers": { "crons": ["0 18 * * *"] },
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "wei4coastguard.cloudflareaccess.com",
+    "ACCESS_AUD": "1a957f7833a0ee567bbcd2f27ec4229cb954a53cbd2b6d02701d9b675c092b59",
+    "RETENTION_DAYS": "30"
+  }
+  // secrets：REPORT_KEY_SECRET、SUPER_ADMINS（系統管理者信箱，逗號分隔）
+}

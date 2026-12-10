@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ baseline.code }} {{ baseline.name }}｜{{ host.hostname }}</title>
+<style>
+:root{--bg:#f7f9fa;--ink:#1f3038;--muted:#5b6d75;--line:#dde4e7;--card:#fff;--accent:#0d7480;--pass:#1f7a4d;--fail:#b3261e;--error:#a15c00;--manual:#4a5b8c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Host Grotesk","Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:40px 24px 64px}
+h1{font-size:26px;font-weight:600;margin:0 0 6px;letter-spacing:.01em}
+.meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:28px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card .n{font-size:32px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.card .k{color:var(--muted);font-size:13px}
+.card.pass .n{color:var(--pass)}.card.fail .n{color:var(--fail)}.card.error .n{color:var(--error)}.card.manual .n{color:var(--manual)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:#eef2f4;font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.id,td.seq{white-space:nowrap;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.b-pass{background:#e3f3ea;color:var(--pass)}.b-fail{background:#fbe6e4;color:var(--fail)}.b-error{background:#fbefdc;color:var(--error)}.b-manual{background:#e8ebf5;color:var(--manual)}.b-na{background:#eef2f4;color:var(--muted)}
+.note{color:var(--muted);font-size:13px}
+td.exp{white-space:pre-line}
+footer{color:var(--muted);font-size:12px;margin-top:20px}
+@media print{.tabs{display:none}main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>{{ baseline.code }} {{ baseline.name }}</h1>
+<div class="meta">
+<span>電腦名稱：{{ host.hostname }}</span>
+<span>作業系統：{{ host.os_name }}</span>
+<span>檢測時間：{{ scanned_at }}</span>
+<span>基準版本：{{ baseline.doc_version }}</span>
+</div>
+<div class="cards">
+<div class="card"><div class="n">{{ summary.total }}</div><div class="k">全部檢查規則數量</div></div>
+<div class="card pass"><div class="n">{{ summary.pass }}</div><div class="k">符合數量</div></div>
+<div class="card fail"><div class="n">{{ summary.fail }}</div><div class="k">不符合數量</div></div>
+<div class="card error"><div class="n">{{ summary.error }}</div><div class="k">異常數量</div></div>
+{% if summary.manual %}<div class="card manual"><div class="n">{{ summary.manual }}</div><div class="k">人工確認數量</div></div>{% endif %}
+</div>
+<div class="tabs" role="group">
+<button type="button" data-f="all" aria-pressed="true">全部</button>
+<button type="button" data-f="fail" aria-pressed="false">不符合</button>
+<button type="button" data-f="error" aria-pressed="false">異常</button>
+{% if summary.manual %}<button type="button" data-f="manual" aria-pressed="false">人工確認</button>{% endif %}
+<button type="button" data-f="pass" aria-pressed="false">符合</button>
+</div>
+<div class="wrap">
+<table>
+<thead><tr><th>項次</th><th>TWGCB-ID</th><th>類別</th><th>原則設定名稱</th><th>GCB設定值</th><th>目前設定值</th><th>檢測結果</th></tr></thead>
+<tbody>
+{% for r in results %}
+<tr data-s="{{ r.status.value }}">
+<td class="seq">{{ r.rule.seq }}</td>
+<td class="id">{{ r.rule.id }}</td>
+<td>{{ r.rule.category }}</td>
+<td>{{ r.rule.title }}</td>
+<td class="exp">{{ r.rule.expected }}</td>
+<td>{{ r.actual }}{% if r.detail %}<div class="note">{{ r.detail }}</div>{% endif %}</td>
+<td><span class="badge b-{{ r.status.value }}">{{ r.status.label }}</span></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<footer>GCBChecker {{ version }}・規則包 {{ pack.pack_id }}</footer>
+</main>
+<script>
+document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){
+var f=b.dataset.f;document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+document.querySelectorAll('tbody tr').forEach(function(tr){tr.hidden=f!=='all'&&tr.dataset.s!==f});});});
+</script>
+</body>
+</html>
