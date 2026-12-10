@@ -61,7 +61,9 @@ export async function currentUser(req: Request, env: Env): Promise<User | null> 
   if (env.DEV_USER) {
     email = (req.headers.get("x-dev-user") ?? env.DEV_USER).toLowerCase();
   } else if (env.ACCESS_TEAM_DOMAIN && env.ACCESS_AUD) {
-    const token = req.headers.get("cf-access-jwt-assertion");
+    // /manage 由 Access 帶入標頭；公開頁面則讀 Access 登入後留下的 CF_Authorization cookie，讓導覽列一致顯示登入狀態。
+    const cookie = /(?:^|;\s*)CF_Authorization=([^;]+)/.exec(req.headers.get("cookie") ?? "")?.[1];
+    const token = req.headers.get("cf-access-jwt-assertion") ?? cookie;
     if (token) email = await verifyAccessJwt(token, env.ACCESS_TEAM_DOMAIN, env.ACCESS_AUD).catch(() => null);
   }
   if (!email) return null;

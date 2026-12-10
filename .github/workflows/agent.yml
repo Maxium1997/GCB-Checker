@@ -9,6 +9,8 @@ on:
 jobs:
   windows:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -48,6 +50,21 @@ jobs:
         with:
           name: GCBChecker
           path: pkg
+
+      # main 上建置成功後發布到 Release「agent-latest」，網站每小時同步（也可在網站上按「立即同步」）
+      - name: Publish to release agent-latest
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Compress-Archive -Path pkg\GCBChecker -DestinationPath GCBChecker.zip -Force
+          gh release view agent-latest *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create agent-latest --title "GCBChecker" --notes "main 分支最新建置。網站 https://twgcb.dotwebsite.cc 自動同步。" --target $env:GITHUB_SHA
+          }
+          gh release upload agent-latest GCBChecker.zip --clobber
+          gh release edit agent-latest --notes "main 分支最新建置（$($env:GITHUB_SHA.Substring(0,7))）。網站 https://twgcb.dotwebsite.cc 自動同步。"
 
       - uses: actions/upload-artifact@v4
         if: always()

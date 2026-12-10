@@ -7,17 +7,20 @@ import { currentUser } from "./auth";
 import { makeUnitKey, verifyUnitKey } from "./keys";
 import { MAX_BODY, ReportError, loadResults, parseReport, purgeExpired, storeReport } from "./reports";
 import { AGENT_KEY, agentZipWithConfig } from "./zip";
+import { agentInfo, syncAgentFromGitHub, type SyncResult } from "./agent";
 import { PACKS } from "./catalog";
 import { fmtTime, layout } from "./views/layout";
 import { docsPage, downloadPage, homePage } from "./views/public";
 import {
-  agentPage, comparePage, hostPage, messagePage, scanPage, unitPage, unitsPage,
+  agentPage, comparePage, uploadResultPage, type UploadRow, hostPage, messagePage, scanPage, unitPage, unitsPage,
   type HostRow, type MemberRow, type ScanRow, type UnitRow,
 } from "./views/manage";
 
+const PURGE_CRON = "0 18 * * *";
 const app = new Hono<AppEnv>();
 
 app.use("*", async (c, next) => {
+  c.set("viewer", await currentUser(c.req.raw, c.env).catch(() => null));
   await next();
   c.header("x-content-type-options", "nosniff");
   c.header("referrer-policy", "same-origin");
@@ -26,20 +29,14 @@ app.use("*", async (c, next) => {
   }
 });
 
-async function agentInfo(env: Env) {
-  const head = await env.BUCKET.head(AGENT_KEY);
-  return head ? { size: head.size, uploaded: head.uploaded.toISOString(), sha256: head.customMetadata?.sha256 } : null;
-}
-
 // ── 公開頁面 ──────────────────────────────────────────────
 app.get("/", async (c) => {
-  const user = await currentUser(c.req.raw, c.env);
-  return c.html(layout("首頁", "home", user, homePage(!!(await agentInfo(c.env)))));
+  return c.html(layout("首頁", "home", c.get("viewer"), homePage(!!(await agentInfo(c.env)))));
 });
 
 app.get("/download", async (c) => {
   const info = await agentInfo(c.env);
-  return c.html(layout("檢測程式", "download", null, downloadPage(!!info, info ? fmtTime(info.uploaded) : null)));
+  return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(!!info, info ? fmtTime(info.uploaded) : null)));
 });
 
 app.get("/download/GCBChecker.zip", async (c) => {
@@ -55,7 +52,7 @@ app.get("/download/GCBChecker.zip", async (c) => {
   });
 });
 
-app.get("/docs", (c) => c.html(layout("文件中心", "docs", null, docsPage())));
+app.get("/docs", (c) => c.html(layout("文件中心", "docs", c.get("viewer"), docsPage())));
 
 // ── 代理程式回報 API ─────────────────────────────────────
 app.get("/api/v1/health", (c) => c.json({ ok: true }));
@@ -91,7 +88,7 @@ app.post(
 const manage = new Hono<AppEnv>();
 
 manage.use("*", async (c, next) => {
-  const user = await currentUser(c.req.raw, c.env);
+  const user = c.get("viewer");
   if (!user) return c.html(layout("單位管理", "manage", null, messagePage("需要登入", "請透過 Cloudflare Access 登入後再使用單位管理。")), 401);
   if (c.req.method !== "GET" && c.req.method !== "HEAD") {
     const origin = c.req.header("origin");
@@ -189,6 +186,26 @@ manage.post("/units/:id/members/remove", async (c) => {
   if (email === c.get("user").email && role === "admin") return page(c, "成員", messagePage("無法移除", "不能移除自己。"), 400);
   await c.env.DB.prepare("DELETE FROM unit_members WHERE unit_id = ? AND email = ?").bind(id, email).run();
   return c.redirect(`/manage/units/${id}`, 303);
+});
+
+manage.post("/units/:id/reports", async (c) => {
+  const id = c.req.param("id");
+  if (!(await roleIn(c, id))) return denied(c);
+  const unit = await c.env.DB.prepare("SELECT id, name FROM units WHERE id = ?").bind(id).first<{ id: string; name: string }>();
+  if (!unit) return c.notFound();
+  const files = (await c.req.formData()).getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
+  const rows: UploadRow[] = [];
+  for (const f of files.slice(0, 50)) {
+    if (f.size > MAX_BODY) { rows.push({ name: f.name, ok: false, message: "檔案過大" }); continue; }
+    try {
+      const rep = parseReport(JSON.parse(await f.text()));
+      const saved = await storeReport(c.env, unit.id, rep);
+      rows.push({ name: f.name, ok: true, message: saved.duplicate ? "已存在，略過" : "已匯入", host: rep.host.hostname, pack: `${rep.pack.code} ${rep.pack.name}`, scanId: saved.id });
+    } catch (e) {
+      rows.push({ name: f.name, ok: false, message: e instanceof ReportError ? e.message : e instanceof SyntaxError ? "不是檢測報告 JSON" : "匯入失敗" });
+    }
+  }
+  return page(c, "上傳檢測報告", uploadResultPage(unit, rows), rows.length && rows.every((r) => !r.ok) ? 400 : 200);
 });
 
 manage.post("/units/:id/rotate-key", async (c) => {
@@ -307,7 +324,14 @@ manage.get("/compare", async (c) => {
 
 manage.get("/agent", async (c) => {
   if (!c.get("user").superAdmin) return denied(c);
-  return page(c, "上架檢測程式", agentPage(await agentInfo(c.env)));
+  return page(c, "上架檢測程式", agentPage(await agentInfo(c.env), c.req.query("sync") ?? null));
+});
+
+manage.post("/agent/sync", async (c) => {
+  if (!c.get("user").superAdmin) return denied(c);
+  const r: SyncResult = await syncAgentFromGitHub(c.env, true).catch((e) => ({ status: "error", message: String(e) }));
+  const msg = "message" in r ? r.message : r.status === "updated" ? "已從 GitHub 更新" : "已是最新版";
+  return c.redirect(`/manage/agent?sync=${encodeURIComponent(msg)}`, 303);
 });
 
 manage.post("/agent", async (c) => {
@@ -320,19 +344,23 @@ manage.post("/agent", async (c) => {
   const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map((b) => b.toString(16).padStart(2, "0")).join("");
   await c.env.BUCKET.put(AGENT_KEY, buf, {
     httpMetadata: { contentType: "application/zip" },
-    customMetadata: { sha256: sha, by: c.get("user").email },
+    customMetadata: { sha256: sha, by: c.get("user").email, source: "upload" },
   });
   return c.redirect("/manage/agent", 303);
 });
 
 app.route("/manage", manage);
 
-app.notFound((c) => c.html(layout("找不到頁面", "", null, messagePage("找不到頁面", "網址可能已失效或紀錄已超過保存期限。")), 404));
+app.notFound((c) => c.html(layout("找不到頁面", "", c.get("viewer"), messagePage("找不到頁面", "網址可能已失效或紀錄已超過保存期限。", ["/", "回首頁"])), 404));
 
 export default {
   fetch: app.fetch,
-  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
-    ctx.waitUntil(purgeExpired(env).then((n) => console.log(`purged ${n} scans`)));
+  async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    if (event.cron === PURGE_CRON) {
+      ctx.waitUntil(purgeExpired(env).then((n) => console.log(`purged ${n} scans`)));
+    } else {
+      ctx.waitUntil(syncAgentFromGitHub(env).then((r) => console.log("agent sync", JSON.stringify(r))));
+    }
   },
 } satisfies ExportedHandler<Env>;
 

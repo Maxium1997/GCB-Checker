@@ -32,6 +32,7 @@ ${agentReady
 <li>程式自動判斷 Windows 版本與已安裝的 Chrome、Edge，只檢測適用的基準。</li>
 <li>報告存在程式旁的 <span class="mono">reports</span> 資料夾：<span class="mono">Report_TWGCB編號 名稱_電腦名稱.csv</span> 與 <span class="mono">.html</span>。</li>
 <li>從單位管理頁下載的版本內含單位回報金鑰，連網時會自動把結果回報到本網站；公開版不回報。</li>
+<li>無法連網的電腦，可把 <span class="mono">reports</span> 內的 <span class="mono">.json</span> 帶到可連網的電腦，在單位頁上傳。</li>
 </ol>
 <h2>指令參數</h2>
 <table>
