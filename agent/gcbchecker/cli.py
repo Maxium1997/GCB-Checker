@@ -109,7 +109,19 @@ def run(args) -> int:
     return exit_code
 
 
+def setup_console(streams=None) -> None:
+    """輸出被導向檔案或管線時，Windows 預設編碼（cp1252、cp950）無法輸出全部中文符號。"""
+    for stream in streams or (sys.stdout, sys.stderr):
+        if stream is None or not hasattr(stream, "reconfigure"):
+            continue
+        if stream.isatty():
+            stream.reconfigure(errors="replace")
+        else:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    setup_console()
     args = build_parser().parse_args(argv)
     try:
         return run(args)
