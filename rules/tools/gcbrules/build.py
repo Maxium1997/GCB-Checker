@@ -184,8 +184,9 @@ def _sa_check(name: str, gpo: GpoBackup, expected: str) -> Outcome:
     op, data = threshold(expected, val)
     check = {"type": "secedit", "section": "System Access", "key": name, "op": op, "data": data}
     if name == "LockoutDuration" and op == "gte":
-        # -1 表示鎖定到系統管理員解除，比任何分鐘數都嚴格
-        check = {"type": "any", "checks": [check, {**check, "op": "eq", "data": -1}]}
+        # -1 與 0 都表示鎖定到系統管理員解除，比任何分鐘數都嚴格
+        check = {"type": "any", "checks": [check, {**check, "op": "eq", "data": -1},
+                                           {**check, "op": "eq", "data": 0}]}
     return Outcome(check, "gpo")
 
 

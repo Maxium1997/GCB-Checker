@@ -52,9 +52,10 @@ def test_statuses():
     assert res.summary == {"total": 6, "pass": 3, "fail": 1, "error": 0, "manual": 1, "na": 1}
 
 
-def test_unknown_version_still_checks_legacy_rule():
+def test_unknown_version_marks_versioned_rule_error():
     res = Engine(_sources()).run(parse_pack(PACK))
-    assert res.results[3].status == Status.FAIL
+    assert res.results[3].status == Status.ERROR
+    assert "版本" in res.results[3].detail
 
 
 def test_collect_error_marks_error_once():

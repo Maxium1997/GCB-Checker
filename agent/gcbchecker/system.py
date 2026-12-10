@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import getpass
+import os
 import platform
+import re
 import socket
 import sys
-import uuid
 from dataclasses import asdict, dataclass
+from pathlib import Path
 
 from gcbchecker.collectors import RegistrySource
 from gcbchecker.evaluate import MISSING
@@ -25,6 +28,8 @@ class HostInfo:
     products: list[str]
     chrome_version: str = ""
     edge_version: str = ""
+    os_release: str = ""
+    user: str = ""
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -34,11 +39,43 @@ def _str(v) -> str:
     return "" if v is MISSING or v is None else str(v)
 
 
-def _installed(reg: RegistrySource, exe: str) -> bool:
+def _exe_path(reg: RegistrySource, exe: str) -> str | None:
+    """App Paths 登記的執行檔路徑；未安裝時回傳 None。"""
     for hive in ("HKLM", "HKCU"):
-        if reg.get(hive, f"{_APP_PATHS}\\{exe}", "") is not MISSING:
-            return True
-    return False
+        v = reg.get(hive, f"{_APP_PATHS}\\{exe}", "")
+        if v is not MISSING:
+            return _str(v).strip().strip('"')
+    return None
+
+
+_VERSION_DIR = re.compile(r"^\d+\.\d+\.\d+\.\d+$")
+
+
+def _version_beside(exe_path: str) -> str:
+    """Chrome 與 Edge 在執行檔旁有以版本號命名的資料夾，取最大者。"""
+    try:
+        folder = Path(os.path.expandvars(exe_path)).parent
+        names = [p.name for p in folder.iterdir() if p.is_dir() and _VERSION_DIR.match(p.name)]
+    except OSError:
+        return ""
+    if not names:
+        return ""
+    return max(names, key=lambda n: tuple(int(x) for x in n.split(".")))
+
+
+_BEACON = {"chrome": r"Software\Google\Chrome\BLBeacon", "edge": r"Software\Microsoft\Edge\BLBeacon"}
+
+
+def browser_version(reg: RegistrySource, product: str, exe_path: str) -> str:
+    """先看安裝資料夾（全電腦一致），再看 HKLM、HKCU 的 BLBeacon；都讀不到時回傳空字串。"""
+    found = _version_beside(exe_path) if exe_path else ""
+    if found:
+        return found
+    for hive in ("HKLM", "HKCU"):
+        v = _str(reg.get(hive, _BEACON[product], "version"))
+        if v:
+            return v
+    return ""
 
 
 def detect_products(reg: RegistrySource) -> tuple[list[str], dict[str, str]]:
@@ -52,13 +89,14 @@ def detect_products(reg: RegistrySource) -> tuple[list[str], dict[str, str]]:
             products.append("windows11")
         elif build >= 10240:
             products.append("windows10")
-    info = {"build": str(build), "installation_type": itype}
-    if _installed(reg, "chrome.exe"):
-        products.append("chrome")
-        info["chrome_version"] = _str(reg.get("HKCU", r"Software\Google\Chrome\BLBeacon", "version"))
-    if _installed(reg, "msedge.exe"):
-        products.append("edge")
-        info["edge_version"] = _str(reg.get("HKCU", r"Software\Microsoft\Edge\BLBeacon", "version"))
+    info = {"build": str(build), "installation_type": itype,
+            # 1507～2009 的功能更新版本，規則的「僅適用 1709 以前」依此判斷
+            "release": _str(reg.get("HKLM", _CV, "ReleaseId"))}
+    for product, exe in (("chrome", "chrome.exe"), ("edge", "msedge.exe")):
+        path = _exe_path(reg, exe)
+        if path is not None:
+            products.append(product)
+            info[f"{product}_version"] = browser_version(reg, product, path)
     return products, info
 
 
@@ -71,7 +109,8 @@ def host_info(reg: RegistrySource) -> HostInfo:
     if build >= 22000 and product_name.startswith("Windows 10"):
         product_name = "Windows 11" + product_name[len("Windows 10"):]
     os_name = " ".join(p for p in (product_name or platform.platform(), display) if p)
-    guid = _str(reg.get("HKLM", r"SOFTWARE\Microsoft\Cryptography", "MachineGuid")) or str(uuid.getnode())
+    # 讀不到 MachineGuid 時留空，由伺服器改用電腦名稱辨識；不以網卡 MAC 位址代替。
+    guid = _str(reg.get("HKLM", r"SOFTWARE\Microsoft\Cryptography", "MachineGuid"))
     return HostInfo(
         hostname=socket.gethostname(),
         machine_guid=guid,
@@ -81,7 +120,19 @@ def host_info(reg: RegistrySource) -> HostInfo:
         products=products,
         chrome_version=info.get("chrome_version", ""),
         edge_version=info.get("edge_version", ""),
+        os_release=info["release"],
+        user=current_user(),
     )
+
+
+def current_user() -> str:
+    """檢測時的帳戶。HKCU 的規則只代表這個帳戶的設定。"""
+    try:
+        name = getpass.getuser()
+    except (OSError, KeyError, ImportError):
+        return ""
+    domain = os.environ.get("USERDOMAIN", "")
+    return f"{domain}\\{name}" if domain and is_windows() else name
 
 
 def is_windows() -> bool:

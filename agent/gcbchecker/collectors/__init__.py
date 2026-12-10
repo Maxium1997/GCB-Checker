@@ -95,29 +95,45 @@ class SeceditSource:
     def from_text(cls, text: str) -> "SeceditSource":
         return cls(parse_inf(text))
 
+    # 匯出 SECURITYPOLICY 與 USER_RIGHTS 時一定會有的區段；缺少代表匯出不完整，
+    # 不能把「整段不見」當成「沒有指派任何帳戶」。
+    REQUIRED_SECTIONS = ("system access", "privilege rights")
+
     def get(self, section: str, key: str) -> Any:
         sec = self._sections.get(section.lower())
         if sec is None:
-            # 區段不存在通常代表該類設定全為預設（例如沒有任何使用者權限被指派）。
+            if section.lower() in self.REQUIRED_SECTIONS:
+                raise CollectError(f"secedit 匯出結果缺少 [{section}] 區段")
             return MISSING
+        # 個別權限沒有任何帳戶時，secedit 不會輸出該行，所以單行不存在等同空白。
         return sec.get(key.lower(), MISSING)
+
+
+# auditpol /backup 的欄位順序固定；中文版 Windows 的欄名可能被翻譯，找不到英文欄名時依位置讀取。
+_AUDIT_GUID_COL = 3
+_AUDIT_VALUE_COL = 6
+
+
+def _is_guid(text: str) -> bool:
+    t = text.strip()
+    return t.startswith("{") and t.endswith("}") and len(t) == 38
 
 
 def parse_audit_csv(text: str) -> dict[str, int]:
     """解析 auditpol /backup 或 GPO audit.csv，回傳 {子類別 GUID: Setting Value}。"""
     result: dict[str, int] = {}
-    reader = csv.reader(io.StringIO(text))
-    header = None
-    for row in reader:
-        if not row:
+    rows = [r for r in csv.reader(io.StringIO(text)) if r]
+    if not rows:
+        return result
+    header = [h.strip().lower() for h in rows[0]]
+    gi = header.index("subcategory guid") if "subcategory guid" in header else _AUDIT_GUID_COL
+    vi = header.index("setting value") if "setting value" in header else _AUDIT_VALUE_COL
+    for row in rows[1:]:
+        if len(row) <= max(gi, vi):
             continue
-        if header is None:
-            header = [h.strip().lower() for h in row]
-            continue
-        rec = dict(zip(header, row))
-        guid = rec.get("subcategory guid", "").strip().lower()
-        val = rec.get("setting value", "").strip()
-        if guid and val.isdigit():
+        guid = row[gi].strip().lower()
+        val = row[vi].strip()
+        if _is_guid(guid) and val.isdigit():
             result[guid] = int(val)
     return result
 
@@ -128,7 +144,11 @@ class AuditSource:
 
     @classmethod
     def from_text(cls, text: str) -> "AuditSource":
-        return cls(parse_audit_csv(text))
+        settings = parse_audit_csv(text)
+        if not settings and text.strip():
+            # 有輸出卻一筆都讀不到，代表格式不認得；不可當成「全部沒有稽核」。
+            raise CollectError("無法解析 auditpol 匯出結果")
+        return cls(settings)
 
     def get(self, guid: str) -> Any:
         g = guid.strip().lower()
