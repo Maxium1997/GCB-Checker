@@ -13,6 +13,7 @@ const ROLE: Record<string, string> = { admin: "管理者", viewer: "檢視者", 
 
 export function unitsPage(units: UnitRow[], superAdmin: boolean) {
   return html`<h1>單位管理</h1>
+${superAdmin ? html`<div class="row"><a class="btn ghost" href="/manage/agent">上架檢測程式</a></div>` : ""}
 ${units.length
   ? html`<table><tr><th>單位</th><th>代號</th><th class="num">電腦</th><th class="num">檢測紀錄</th><th>身分</th></tr>
 ${units.map((u) => html`<tr><td><a href="/manage/units/${u.id}">${u.name}</a></td><td class="mono">${u.id}</td><td class="num">${u.hosts}</td><td class="num">${u.scans}</td><td>${ROLE[u.role] ?? u.role}</td></tr>`)}
@@ -24,8 +25,7 @@ ${superAdmin
 <input type="text" name="name" placeholder="單位名稱" required maxlength="60">
 <input type="text" name="id" placeholder="代號（英數小寫）" required pattern="[a-z0-9-]{2,40}" maxlength="40">
 <input type="email" name="admin" placeholder="單位管理者信箱">
-<button class="btn">新增</button></form>
-<h2>系統</h2><p><a href="/manage/agent">上架檢測程式</a></p>`
+<button class="btn">新增</button></form>`
   : ""}`;
 }
 
@@ -59,7 +59,7 @@ ${agentReady
   ? html`<form method="get" action="/manage/units/${unit.id}/agent.zip" class="inline row" style="margin:0">
 <select name="scope">${(Object.keys(SCOPES) as Scope[]).map((k) => html`<option value="${k}">${k === "all" ? "全部項目" : `只檢查 ${SCOPES[k].label}`}</option>`)}</select>
 <button class="btn">下載單位版檢測程式</button></form>`
-  : html`<span class="mute">檢測程式尚未上架</span>`}
+  : role === "super" ? html`<a class="btn ghost" href="/manage/agent">檢測程式尚未上架，前往上架</a>` : html`<span class="mute">檢測程式尚未上架</span>`}
 <a class="btn ghost" href="/manage/units/${unit.id}/latest.csv">匯出最新結果 CSV</a>
 </div>
 <h2>電腦（${hosts.length}）</h2>
@@ -174,7 +174,8 @@ ${changed.map((c) => html`<tr><td class="num">${c.seq || ""}</td><td class="mono
 }
 
 export function agentPage(info: AgentInfo | null, notice: string | null) {
-  return html`<h1>上架檢測程式</h1>
+  return html`<p class="small"><a href="/manage">單位管理</a></p>
+<h1>上架檢測程式</h1>
 ${notice ? html`<div class="notice">${notice}</div>` : ""}
 ${info
   ? html`<table><tr><th>來源</th><th>大小</th><th>更新時間</th><th>SHA256</th></tr>

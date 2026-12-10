@@ -36,7 +36,7 @@ app.get("/", async (c) => {
 
 app.get("/download", async (c) => {
   const info = await agentInfo(c.env);
-  return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(!!info, info ? fmtTime(info.uploaded) : null)));
+  return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(!!info, info ? fmtTime(info.uploaded) : null, !!c.get("viewer")?.superAdmin)));
 });
 
 app.get("/download/:file{GCBChecker(-OS|-Chrome|-Edge)?\\.zip}", async (c) => {
