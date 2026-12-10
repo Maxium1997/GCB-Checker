@@ -1,0 +1,179 @@
+import { html } from "hono/html";
+import { PACKS } from "../catalog";
+import type { StoredResult } from "../reports";
+import { fmtTime, statusTag, summaryCards } from "./layout";
+
+export interface UnitRow { id: string; name: string; hosts: number; scans: number; role: string }
+export interface HostRow { id: string; hostname: string; os_name: string | null; os_build: string | null; chrome_version: string | null; edge_version: string | null; last_seen: string }
+export interface ScanRow { id: string; host_id: string; hostname?: string; pack_code: string; pack_name: string; doc_version: string | null; agent_version: string | null; scanned_at: string; total: number; pass: number; fail: number; error: number; manual: number; na: number }
+export interface MemberRow { email: string; role: string }
+
+const ROLE: Record<string, string> = { admin: "管理者", viewer: "檢視者", super: "系統管理者" };
+
+export function unitsPage(units: UnitRow[], superAdmin: boolean) {
+  return html`<h1>單位管理</h1>
+${units.length
+  ? html`<table><tr><th>單位</th><th>代號</th><th class="num">電腦</th><th class="num">檢測紀錄</th><th>身分</th></tr>
+${units.map((u) => html`<tr><td><a href="/manage/units/${u.id}">${u.name}</a></td><td class="mono">${u.id}</td><td class="num">${u.hosts}</td><td class="num">${u.scans}</td><td>${ROLE[u.role] ?? u.role}</td></tr>`)}
+</table>`
+  : html`<p class="mute">尚未加入任何單位，請洽系統管理者。</p>`}
+${superAdmin
+  ? html`<h2>新增單位</h2>
+<form method="post" action="/manage/units" class="row">
+<input type="text" name="name" placeholder="單位名稱" required maxlength="60">
+<input type="text" name="id" placeholder="代號（英數小寫）" required pattern="[a-z0-9-]{2,40}" maxlength="40">
+<input type="email" name="admin" placeholder="單位管理者信箱">
+<button class="btn">新增</button></form>
+<h2>系統</h2><p><a href="/manage/agent">上架檢測程式</a></p>`
+  : ""}`;
+}
+
+function packCell(scan: ScanRow | undefined) {
+  if (!scan) return html`<td class="mute">—</td>`;
+  const pct = scan.total ? Math.round((scan.pass / scan.total) * 100) : 0;
+  return html`<td><a href="/manage/scans/${scan.id}">${pct}%</a> <span class="mute small">${scan.fail} 不符合${scan.error ? html`・${scan.error} 異常` : ""}</span></td>`;
+}
+
+export function unitPage(opts: {
+  unit: { id: string; name: string; key_version: number };
+  role: string;
+  hosts: HostRow[];
+  latest: ScanRow[];
+  members: MemberRow[];
+  agentReady: boolean;
+}) {
+  const { unit, role, hosts, latest, members, agentReady } = opts;
+  const codes = [...new Set([...Object.keys(PACKS), ...latest.map((s) => s.pack_code)])].filter((c) => latest.some((s) => s.pack_code === c));
+  const byHost = new Map<string, Map<string, ScanRow>>();
+  for (const s of latest) {
+    if (!byHost.has(s.host_id)) byHost.set(s.host_id, new Map());
+    byHost.get(s.host_id)!.set(s.pack_code, s);
+  }
+  const canAdmin = role === "admin" || role === "super";
+  const totals = { total: 0, pass: 0, fail: 0, error: 0, manual: 0 };
+  for (const s of latest) { totals.total += s.total; totals.pass += s.pass; totals.fail += s.fail; totals.error += s.error; totals.manual += s.manual; }
+  return html`<h1>${unit.name}</h1>
+<div class="row">
+${agentReady ? html`<a class="btn" href="/manage/units/${unit.id}/agent.zip">下載單位版檢測程式</a>` : html`<span class="mute">檢測程式尚未上架</span>`}
+<a class="btn ghost" href="/manage/units/${unit.id}/latest.csv">匯出最新結果 CSV</a>
+</div>
+<h2>電腦（${hosts.length}）</h2>
+${summaryCards(totals)}
+${hosts.length
+  ? html`<table><tr><th>電腦名稱</th><th>作業系統</th>${codes.map((c) => html`<th>${PACKS[c]?.name ?? c}</th>`)}<th>最後回報</th></tr>
+${hosts.map((h) => html`<tr><td><a href="/manage/hosts/${h.id}">${h.hostname}</a></td><td class="small">${h.os_name ?? ""} ${h.os_build ?? ""}</td>${codes.map((c) => packCell(byHost.get(h.id)?.get(c)))}<td class="small">${fmtTime(h.last_seen)}</td></tr>`)}
+</table>`
+  : html`<p class="mute">尚無回報。</p>`}
+<h2>成員</h2>
+<table><tr><th>信箱</th><th>身分</th>${canAdmin ? html`<th></th>` : ""}</tr>
+${members.map((m) => html`<tr><td>${m.email}</td><td>${ROLE[m.role]}</td>${canAdmin
+  ? html`<td><form class="inline" method="post" action="/manage/units/${unit.id}/members/remove"><input type="hidden" name="email" value="${m.email}"><button class="btn small ghost">移除</button></form></td>`
+  : ""}</tr>`)}
+</table>
+${canAdmin
+  ? html`<form method="post" action="/manage/units/${unit.id}/members" class="row">
+<input type="email" name="email" placeholder="信箱" required>
+<select name="role"><option value="viewer">檢視者</option><option value="admin">管理者</option></select>
+<button class="btn">加入</button></form>
+<h2>回報金鑰</h2>
+<div class="row"><span class="mute">目前第 ${unit.key_version} 版。換發後，舊版單位檢測程式將無法回報。</span>
+<form class="inline" method="post" action="/manage/units/${unit.id}/rotate-key"><button class="btn small ghost">換發金鑰</button></form></div>`
+  : ""}`;
+}
+
+export function hostPage(host: HostRow & { unit_id: string; unit_name: string }, scans: ScanRow[]) {
+  const codes = [...new Set(scans.map((s) => s.pack_code))];
+  return html`<p class="small"><a href="/manage/units/${host.unit_id}">${host.unit_name}</a></p>
+<h1>${host.hostname}</h1>
+<p class="mute small">${host.os_name ?? ""} ${host.os_build ?? ""}${host.chrome_version ? html`・Chrome ${host.chrome_version}` : ""}${host.edge_version ? html`・Edge ${host.edge_version}` : ""}</p>
+${codes.map((code) => {
+  const list = scans.filter((s) => s.pack_code === code);
+  return html`<h2>${PACKS[code]?.name ?? list[0].pack_name} <span class="mute small mono">${code}</span></h2>
+<form method="get" action="/manage/compare">
+<table><tr><th>比較</th><th>檢測時間</th><th class="num">全部</th><th class="num">符合</th><th class="num">不符合</th><th class="num">異常</th><th>文件版本</th><th></th></tr>
+${list.map((s, i) => html`<tr>
+<td><input type="radio" name="a" value="${s.id}" ${i === 1 ? "checked" : ""}> <input type="radio" name="b" value="${s.id}" ${i === 0 ? "checked" : ""}></td>
+<td>${fmtTime(s.scanned_at)}</td><td class="num">${s.total}</td><td class="num">${s.pass}</td><td class="num">${s.fail}</td><td class="num">${s.error}</td>
+<td>v${s.doc_version ?? ""}</td><td><a href="/manage/scans/${s.id}">檢視</a></td></tr>`)}
+</table>
+${list.length > 1 ? html`<div class="row"><span class="mute small">左欄選較早、右欄選較新</span><button class="btn small">比較</button></div>` : ""}
+</form>`;
+})}
+${scans.length ? "" : html`<p class="mute">保存期限內沒有檢測紀錄。</p>`}`;
+}
+
+function ruleInfo(code: string, id: string) {
+  const r = PACKS[code]?.rules[id];
+  return r ? { seq: r[0], category: r[1], title: r[2], expected: r[3] } : { seq: 0, category: "", title: id, expected: "" };
+}
+
+export function scanPage(scan: ScanRow & { unit_id: string; unit_name: string }, results: StoredResult[]) {
+  const rows = results
+    .map(([id, status, actual, detail]) => ({ id, status, actual, detail, ...ruleInfo(scan.pack_code, id) }))
+    .sort((a, b) => a.seq - b.seq || a.id.localeCompare(b.id));
+  return html`<p class="small"><a href="/manage/units/${scan.unit_id}">${scan.unit_name}</a> ／ <a href="/manage/hosts/${scan.host_id}">${scan.hostname}</a></p>
+<h1>${scan.pack_code} ${scan.pack_name}</h1>
+<p class="mute small">檢測時間 ${fmtTime(scan.scanned_at)}・文件 v${scan.doc_version ?? ""}・檢測程式 ${scan.agent_version ?? ""}</p>
+${summaryCards(scan)}
+<div class="row">
+<div class="tabs" id="tabs"><button class="on" data-f="">全部</button><button data-f="fail">不符合</button><button data-f="error">異常</button><button data-f="pass">符合</button>${scan.manual ? html`<button data-f="manual">人工確認</button>` : ""}${scan.na ? html`<button data-f="na">不適用</button>` : ""}</div>
+<a class="btn small ghost" href="/manage/scans/${scan.id}.csv">下載 CSV</a>
+</div>
+<table id="results" style="table-layout:fixed"><tr><th style="width:56px">項次</th><th style="width:150px">TWGCB-ID</th><th style="width:130px">類別</th><th>原則設定名稱</th><th style="width:22%">GCB設定值</th><th style="width:22%">目前設定值</th><th style="width:96px">檢測結果</th></tr>
+${rows.map((r) => html`<tr data-s="${r.status}"><td class="num">${r.seq || ""}</td><td class="mono nw">${r.id}</td><td class="small">${r.category}</td><td>${r.title}</td><td class="pre small">${r.expected}</td><td class="pre small">${r.actual}${r.detail ? html`<div class="mute">${r.detail}</div>` : ""}</td><td>${statusTag(r.status)}</td></tr>`)}
+</table>
+<script>
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;
+document.querySelectorAll('#results tr[data-s]').forEach(r=>{r.hidden=f&&r.dataset.s!==f});});
+</script>`;
+}
+
+export function comparePage(a: ScanRow & { unit_id: string; unit_name: string }, b: ScanRow, ra: StoredResult[], rb: StoredResult[]) {
+  const ma = new Map(ra.map((r) => [r[0], r]));
+  const mb = new Map(rb.map((r) => [r[0], r]));
+  const ids = [...new Set([...ma.keys(), ...mb.keys()])];
+  const changed = ids
+    .filter((id) => ma.get(id)?.[1] !== mb.get(id)?.[1] || ma.get(id)?.[2] !== mb.get(id)?.[2])
+    .map((id) => ({ id, a: ma.get(id), b: mb.get(id), ...ruleInfo(b.pack_code, id) }))
+    .sort((x, y) => x.seq - y.seq || x.id.localeCompare(y.id));
+  const fixed = changed.filter((c) => c.a?.[1] !== "pass" && c.b?.[1] === "pass").length;
+  const broke = changed.filter((c) => c.a?.[1] === "pass" && c.b && c.b[1] !== "pass").length;
+  const delta = (x: number, y: number) => {
+    const d = y - x;
+    return d === 0 ? "" : html` <span class="small">(${d > 0 ? "+" : ""}${d})</span>`;
+  };
+  return html`<p class="small"><a href="/manage/units/${a.unit_id}">${a.unit_name}</a> ／ <a href="/manage/hosts/${b.host_id}">${b.hostname}</a></p>
+<h1>比較：${b.pack_code} ${b.pack_name}</h1>
+<table>
+<tr><th></th><th>檢測時間</th><th class="num">全部</th><th class="num">符合</th><th class="num">不符合</th><th class="num">異常</th></tr>
+<tr><td>較早</td><td><a href="/manage/scans/${a.id}">${a.hostname}・${fmtTime(a.scanned_at)}</a></td><td class="num">${a.total}</td><td class="num">${a.pass}</td><td class="num">${a.fail}</td><td class="num">${a.error}</td></tr>
+<tr><td>較新</td><td><a href="/manage/scans/${b.id}">${b.hostname}・${fmtTime(b.scanned_at)}</a></td><td class="num">${b.total}${delta(a.total, b.total)}</td><td class="num">${b.pass}${delta(a.pass, b.pass)}</td><td class="num">${b.fail}${delta(a.fail, b.fail)}</td><td class="num">${b.error}${delta(a.error, b.error)}</td></tr>
+</table>
+<div class="stats" style="margin-top:16px">
+<div class="stat"><b>${changed.length}</b><span>有變動</span></div>
+<div class="stat pass"><b>${fixed}</b><span>改為符合</span></div>
+<div class="stat fail"><b>${broke}</b><span>改為不符合</span></div>
+</div>
+${changed.length
+  ? html`<table style="table-layout:fixed"><tr><th style="width:56px">項次</th><th style="width:150px">TWGCB-ID</th><th>原則設定名稱</th><th style="width:22%">GCB設定值</th><th style="width:20%">較早</th><th style="width:20%">較新</th></tr>
+${changed.map((c) => html`<tr><td class="num">${c.seq || ""}</td><td class="mono nw">${c.id}</td><td>${c.title}</td><td class="pre small">${c.expected}</td>
+<td class="small">${c.a ? html`${statusTag(c.a[1])}<div class="pre">${c.a[2]}</div>` : html`<span class="mute">無</span>`}</td>
+<td class="small">${c.b ? html`${statusTag(c.b[1])}<div class="pre">${c.b[2]}</div>` : html`<span class="mute">無</span>`}</td></tr>`)}
+</table>`
+  : html`<p class="mute">兩次檢測結果相同。</p>`}`;
+}
+
+export function agentPage(info: { size: number; uploaded: string; sha256?: string } | null) {
+  return html`<h1>上架檢測程式</h1>
+${info
+  ? html`<p>目前版本：${(info.size / 1048576).toFixed(1)} MB・${fmtTime(info.uploaded)}${info.sha256 ? html`<br><span class="mono">SHA256 ${info.sha256}</span>` : ""}</p>`
+  : html`<p class="mute">尚未上架。</p>`}
+<form method="post" action="/manage/agent" enctype="multipart/form-data" class="row">
+<input type="file" name="file" accept=".zip" required>
+<button class="btn">上傳 GCBChecker.zip</button></form>`;
+}
+
+export function messagePage(title: string, message: string) {
+  return html`<h1>${title}</h1><p>${message}</p><p><a href="/manage">回單位管理</a></p>`;
+}

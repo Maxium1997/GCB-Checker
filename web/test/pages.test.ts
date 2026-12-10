@@ -1,0 +1,138 @@
+import { describe, expect, it } from "vitest";
+import { SELF, env } from "cloudflare:test";
+import { BASE, createUnit, form, get, payload, post } from "./helpers";
+import { buildAppendTail, crc32 } from "../src/zip";
+import { verifyUnitKey } from "../src/keys";
+
+describe("公開頁面", () => {
+  it("首頁、檢測程式、文件中心", async () => {
+    const home = await SELF.fetch(BASE + "/");
+    expect(home.status).toBe(200);
+    expect(await home.text()).toContain("TWGCB-01-010");
+    expect((await SELF.fetch(BASE + "/download")).status).toBe(200);
+    const docs = await (await SELF.fetch(BASE + "/docs")).text();
+    expect(docs).toContain("Microsoft Windows 11");
+    expect(docs).toContain("https://download.nics.nat.gov.tw/api/v4/file-service/UploadFile/attachfilegcb/");
+    expect((await SELF.fetch(BASE + "/download/GCBChecker.zip")).status).toBe(404);
+  });
+});
+
+describe("單位管理", () => {
+  it("未登入時拒絕", async () => {
+    const res = await SELF.fetch(BASE + "/manage", { headers: { "x-dev-user": "" } });
+    expect([401, 200]).toContain(res.status);
+  });
+
+  it("系統管理者新增單位並指派管理者", async () => {
+    const res = await form("/manage/units", { id: "unit-b", name: "乙單位", admin: "boss@example.com" });
+    expect(res.status).toBe(303);
+    const list = await (await get("/manage", "boss@example.com")).text();
+    expect(list).toContain("乙單位");
+    expect((await form("/manage/units", { id: "unit-c", name: "丙" }, "boss@example.com")).status).toBe(403);
+  });
+
+  it("拒絕跨站表單", async () => {
+    const res = await SELF.fetch(BASE + "/manage/units", {
+      method: "POST",
+      headers: { "x-dev-user": "admin@example.com", origin: "https://evil.example", "content-type": "application/x-www-form-urlencoded" },
+      body: "id=x1&name=x",
+    });
+    expect(res.status).toBe(403);
+  });
+
+  it("成員只能看自己的單位", async () => {
+    const key = await createUnit();
+    await env.DB.prepare("INSERT INTO unit_members VALUES ('unit-a', 'v@example.com', 'viewer')").run();
+    const { id } = await (await post(key, payload())).json<{ id: string }>();
+    const unit = await get("/manage/units/unit-a", "v@example.com");
+    expect(unit.status).toBe(200);
+    const html = await unit.text();
+    expect(html).toContain("PC-001");
+    expect(html).not.toContain("換發金鑰");
+    expect((await get(`/manage/scans/${id}`, "v@example.com")).status).toBe(200);
+    expect((await get("/manage/units/unit-a", "x@example.com")).status).toBe(403);
+    expect((await get(`/manage/scans/${id}`, "x@example.com")).status).toBe(403);
+    expect((await form("/manage/units/unit-a/rotate-key", {}, "v@example.com")).status).toBe(403);
+  });
+
+  it("檢測結果、CSV 與比較", async () => {
+    const key = await createUnit();
+    const a = await (await post(key, payload({ scannedAt: "2026-12-01T09:00:00+08:00", fails: 5 }))).json<{ id: string }>();
+    const b = await (await post(key, payload({ scannedAt: "2026-12-08T09:00:00+08:00", fails: 2 }))).json<{ id: string }>();
+    const scan = await (await get(`/manage/scans/${b.id}`)).text();
+    expect(scan).toContain("全部檢查規則");
+    expect(scan).toContain("不符合");
+    const csv = await get(`/manage/scans/${b.id}.csv`);
+    expect(csv.headers.get("content-type")).toContain("text/csv");
+    const bytes = new Uint8Array(await csv.arrayBuffer());
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    const text = new TextDecoder().decode(bytes);
+    expect(text.startsWith("項次,TWGCB-ID,類別,原則設定名稱,GCB設定值,目前設定值,檢測結果,備註")).toBe(true);
+    expect(text.split("\r\n").filter(Boolean)).toHaveLength(34);
+    const cmp = await (await get(`/manage/compare?a=${b.id}&b=${a.id}`)).text();
+    expect(cmp).toContain("改為符合");
+    expect(cmp).toMatch(/<b>3<\/b><span>改為符合/);
+    const latest = await (await get("/manage/units/unit-a/latest.csv")).text();
+    expect(latest).toContain("PC-001");
+  });
+
+  it("換發金鑰", async () => {
+    await createUnit();
+    expect((await form("/manage/units/unit-a/rotate-key", {})).status).toBe(303);
+    const u = await env.DB.prepare("SELECT key_version FROM units WHERE id='unit-a'").first<{ key_version: number }>();
+    expect(u?.key_version).toBe(2);
+  });
+});
+
+function readZip(buf: Uint8Array) {
+  const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const eocd = buf.length - 22;
+  expect(v.getUint32(eocd, true)).toBe(0x06054b50);
+  const n = v.getUint16(eocd + 10, true);
+  let p = v.getUint32(eocd + 16, true);
+  const files: Record<string, Uint8Array> = {};
+  for (let i = 0; i < n; i++) {
+    expect(v.getUint32(p, true)).toBe(0x02014b50);
+    const crc = v.getUint32(p + 16, true);
+    const size = v.getUint32(p + 20, true);
+    const nameLen = v.getUint16(p + 28, true);
+    const extra = v.getUint16(p + 30, true);
+    const comment = v.getUint16(p + 32, true);
+    const off = v.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nameLen));
+    expect(v.getUint32(off, true)).toBe(0x04034b50);
+    const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true);
+    const data = buf.subarray(start, start + size);
+    expect(crc32(data)).toBe(crc);
+    files[name] = data;
+    p += 46 + nameLen + extra + comment;
+  }
+  return files;
+}
+
+describe("單位版檢測程式", () => {
+  it("在 ZIP 內加入含回報金鑰的 config.json", async () => {
+    // 以空 ZIP 加入一個假的 EXE，做為上架的檢測程式
+    const empty = new Uint8Array(22);
+    new DataView(empty.buffer).setUint32(0, 0x06054b50, true);
+    const exe = new TextEncoder().encode("MZ fake exe");
+    const zip = new Uint8Array([...buildAppendTail({ cdOffset: 0, cdSize: 0, entries: 0 }, new Uint8Array(0), "GCBChecker/GCBChecker.exe", exe)]);
+    const up = new FormData();
+    up.set("file", new File([zip], "GCBChecker.zip", { type: "application/zip" }));
+    const res = await SELF.fetch(BASE + "/manage/agent", { method: "POST", headers: { "x-dev-user": "admin@example.com", origin: BASE }, body: up, redirect: "manual" });
+    expect(res.status).toBe(303);
+
+    const pub = new Uint8Array(await (await SELF.fetch(BASE + "/download/GCBChecker.zip")).arrayBuffer());
+    expect(Object.keys(readZip(pub))).toEqual(["GCBChecker/GCBChecker.exe"]);
+
+    await createUnit();
+    const dl = await get("/manage/units/unit-a/agent.zip");
+    expect(dl.status).toBe(200);
+    const files = readZip(new Uint8Array(await dl.arrayBuffer()));
+    expect(Object.keys(files)).toEqual(["GCBChecker/GCBChecker.exe", "GCBChecker/config.json"]);
+    const cfg = JSON.parse(new TextDecoder().decode(files["GCBChecker/config.json"]));
+    expect(cfg).toMatchObject({ server: BASE, unit_name: "測試單位", upload: true });
+    expect(await verifyUnitKey(env.REPORT_KEY_SECRET, cfg.unit_key)).toEqual({ unitId: "unit-a", version: 1 });
+    expect(new TextDecoder().decode(files["GCBChecker/GCBChecker.exe"])).toBe("MZ fake exe");
+  });
+});

@@ -63,6 +63,35 @@ cd rules/tools
 python -m gcbrules --downloads ../../downloads --admx "<PolicyDefinitions>" --report
 ```
 
+## 網站（web/）
+
+Cloudflare Worker（TypeScript＋Hono），部署為 `twgcbtool`、網址 https://twgcb.dotwebsite.cc 。
+
+| 路徑 | 內容 | 登入 |
+|---|---|---|
+| `/` | 首頁、支援的基準與規則數 | 免 |
+| `/download` | 公開版檢測程式（不回報） | 免 |
+| `/docs` | 文件中心：資安院說明文件、部署資源、終止支援（連到資安院原檔，附 SHA256） | 免 |
+| `POST /api/v1/reports` | 檢測程式回報，`Authorization: Bearer <單位回報金鑰>` | 金鑰 |
+| `/manage/...` | 單位、電腦、檢測結果、比較、CSV 匯出、成員、換發金鑰、單位版檢測程式下載 | Cloudflare Access |
+
+- 資料庫 D1 `twgcb-db`（`web/migrations`），檢測紀錄保存 30 天，每日 02:00（台北）自動清除。
+- 單位版檢測程式：管理者上架 `GCBChecker.zip`（GitHub Actions 的 `GCBChecker` 下載檔）到 R2 後，網站下載時在 ZIP 內加入含單位回報金鑰的 `config.json`。
+- 回報金鑰為 `HMAC(REPORT_KEY_SECRET, 單位代號.版本)`，不存資料庫；換發金鑰即讓舊版失效。
+- 文件中心清單在 `web/src/data/documents.json`；規則名稱由 `npm run rules` 從 `rules/packs` 產生。
+
+```
+cd web
+npm ci
+npm test                   # Workers 執行環境內的整合測試（D1、R2 皆為本機模擬）
+npx wrangler d1 migrations apply twgcb-db --local
+npm run dev                # .dev.vars 設 DEV_USER、SUPER_ADMINS、REPORT_KEY_SECRET 可略過 Access 登入
+```
+
+上線設定：建立 D1 `twgcb-db` 並填入 `wrangler.jsonc` 的 `database_id`；`wrangler secret put REPORT_KEY_SECRET`；
+在 Cloudflare Zero Trust 為 `twgcb.dotwebsite.cc/manage` 建立 Access 應用程式，把 team 網域與 AUD 填入 `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`；
+`SUPER_ADMINS` 填系統管理者信箱（逗號分隔）。
+
 ## 開發
 
 ```
