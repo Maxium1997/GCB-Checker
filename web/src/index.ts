@@ -8,7 +8,7 @@ import { makeUnitKey, verifyUnitKey } from "./keys";
 import { MAX_BODY, ReportError, loadResults, parseReport, purgeExpired, storeReport } from "./reports";
 import { AGENT_KEY, agentZipWithConfig } from "./zip";
 import { agentInfo, syncAgentFromGitHub, type SyncResult } from "./agent";
-import { PACKS } from "./catalog";
+import { PACKS, SCOPES, scopeOf, type Scope } from "./catalog";
 import { fmtTime, layout } from "./views/layout";
 import { docsPage, downloadPage, homePage } from "./views/public";
 import {
@@ -39,17 +39,25 @@ app.get("/download", async (c) => {
   return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(!!info, info ? fmtTime(info.uploaded) : null)));
 });
 
-app.get("/download/GCBChecker.zip", async (c) => {
-  const obj = await c.env.BUCKET.get(AGENT_KEY);
-  if (!obj) return c.notFound();
-  return new Response(obj.body, {
-    headers: {
-      "content-type": "application/zip",
-      "content-length": String(obj.size),
-      "content-disposition": 'attachment; filename="GCBChecker.zip"',
-      "cache-control": "no-cache",
-    },
-  });
+app.get("/download/:file{GCBChecker(-OS|-Chrome|-Edge)?\\.zip}", async (c) => {
+  const scope = (Object.keys(SCOPES) as Scope[]).find((k) => SCOPES[k].file === c.req.param("file")) ?? "all";
+  if (scope === "all") {
+    const obj = await c.env.BUCKET.get(AGENT_KEY);
+    if (!obj) return c.notFound();
+    return new Response(obj.body, {
+      headers: {
+        "content-type": "application/zip",
+        "content-length": String(obj.size),
+        "content-disposition": 'attachment; filename="GCBChecker.zip"',
+        "cache-control": "no-cache",
+      },
+    });
+  }
+  const res = await agentZipWithConfig(c.env.BUCKET, { packs: SCOPES[scope].codes, upload: false });
+  if (!res) return c.notFound();
+  res.headers.set("content-disposition", `attachment; filename="${SCOPES[scope].file}"`);
+  res.headers.set("cache-control", "no-cache");
+  return res;
 });
 
 app.get("/docs", (c) => c.html(layout("文件中心", "docs", c.get("viewer"), docsPage())));
@@ -222,15 +230,17 @@ manage.get("/units/:id/agent.zip", async (c) => {
   if (!role) return denied(c);
   const unit = await c.env.DB.prepare("SELECT id, name, key_version FROM units WHERE id = ?").bind(id).first<{ id: string; name: string; key_version: number }>();
   if (!unit) return c.notFound();
+  const scope = scopeOf(c.req.query("scope"));
   const origin = new URL(c.req.url).origin;
   const res = await agentZipWithConfig(c.env.BUCKET, {
     server: origin,
     unit_key: await makeUnitKey(c.env.REPORT_KEY_SECRET, unit.id, unit.key_version),
     unit_name: unit.name,
     upload: true,
+    ...(scope === "all" ? {} : { packs: SCOPES[scope].codes }),
   });
   if (!res) return c.notFound();
-  res.headers.set("content-disposition", `attachment; filename="GCBChecker_${unit.id}.zip"`);
+  res.headers.set("content-disposition", `attachment; filename="${SCOPES[scope].file.replace(".zip", `_${unit.id}.zip`)}"`);
   res.headers.set("cache-control", "no-store");
   return res;
 });

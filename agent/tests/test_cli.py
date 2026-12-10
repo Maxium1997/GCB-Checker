@@ -10,3 +10,63 @@ def test_redirected_output_handles_chinese_symbols():
     stream.write("全部 431｜符合 400")
     stream.flush()
     assert raw.getvalue().decode("utf-8") == "全部 431｜符合 400"
+
+
+from pathlib import Path
+
+import pytest
+
+from gcbchecker.cli import choose_interactively, select_packs
+from gcbchecker.rules import load_packs
+from gcbchecker.system import HostInfo
+
+PACKS_DIR = Path(__file__).resolve().parents[2] / "rules" / "packs"
+
+
+@pytest.fixture(scope="module")
+def packs():
+    return load_packs(PACKS_DIR)
+
+
+def host(products, itype="Client", os_name="Windows 11 專業版"):
+    return HostInfo("PC", "g", os_name, 26100, itype, products)
+
+
+def codes(ps):
+    return [p.baseline.code for p in ps]
+
+
+def test_auto_selects_only_applicable(packs):
+    run, skipped = select_packs(packs, host(["windows11", "chrome"]), [])
+    assert codes(run) == ["TWGCB-01-010", "TWGCB-02-003"]
+    assert skipped == []
+
+
+def test_requested_chrome_without_chrome_is_skipped_with_reason(packs):
+    run, skipped = select_packs(packs, host(["windows11", "edge"]), ["TWGCB-02-003"])
+    assert run == []
+    assert "未安裝 Google Chrome" in skipped[0][1]
+
+
+def test_os_pack_on_server_explains(packs):
+    run, skipped = select_packs(packs, host(["edge"], "Server", "Windows Server 2022"), ["TWGCB-01-010", "TWGCB-02-006"])
+    assert codes(run) == ["TWGCB-02-006"]
+    assert "Windows Server 2022" in skipped[0][1] and "用戶端" in skipped[0][1]
+
+
+def test_force_runs_requested(packs):
+    run, _ = select_packs(packs, host([], "Server"), ["TWGCB-01-010"], force=True)
+    assert codes(run) == ["TWGCB-01-010"]
+
+
+def test_unknown_pack_reported(packs):
+    _, skipped = select_packs(packs, host(["windows11"]), ["TWGCB-09-999"])
+    assert "找不到規則檔 TWGCB-09-999" in skipped[0][1]
+
+
+def test_menu(packs):
+    two = [p for p in packs if p.baseline.code in ("TWGCB-01-010", "TWGCB-02-003")]
+    assert choose_interactively(two, ask=lambda _: "") == two
+    assert codes(choose_interactively(two, ask=lambda _: "2")) == ["TWGCB-02-003"]
+    answers = iter(["9", "1，2"])
+    assert codes(choose_interactively(two, ask=lambda _: next(answers))) == ["TWGCB-01-010", "TWGCB-02-003"]

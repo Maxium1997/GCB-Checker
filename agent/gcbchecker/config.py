@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from gcbchecker.upload import DEFAULT_SERVER
@@ -16,6 +16,7 @@ class Config:
     unit_key: str = ""
     unit_name: str = ""
     upload: bool = True
+    packs: list[str] = field(default_factory=list)
 
 
 def app_dir() -> Path:
@@ -43,4 +44,5 @@ def load_config(path: Path | None = None) -> Config:
         unit_key=str(data.get("unit_key") or ""),
         unit_name=str(data.get("unit_name") or ""),
         upload=bool(data.get("upload", True)),
+        packs=[str(c) for c in data.get("packs") or [] if isinstance(c, str)],
     )
