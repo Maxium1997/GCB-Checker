@@ -1,5 +1,6 @@
 import { html } from "hono/html";
 import { PACKS } from "../catalog";
+import { GITHUB_REPO, RELEASE_TAG, type AgentInfo } from "../agent";
 import type { StoredResult } from "../reports";
 import { fmtTime, statusTag, summaryCards } from "./layout";
 
@@ -58,6 +59,10 @@ ${agentReady ? html`<a class="btn" href="/manage/units/${unit.id}/agent.zip">下
 <a class="btn ghost" href="/manage/units/${unit.id}/latest.csv">匯出最新結果 CSV</a>
 </div>
 <h2>電腦（${hosts.length}）</h2>
+<form method="post" action="/manage/units/${unit.id}/reports" enctype="multipart/form-data" class="row">
+<span class="mute small">離線檢測報告</span>
+<input type="file" name="files" accept=".json,application/json" multiple required>
+<button class="btn small">上傳</button></form>
 ${summaryCards(totals)}
 ${hosts.length
   ? html`<table><tr><th>電腦名稱</th><th>作業系統</th>${codes.map((c) => html`<th>${PACKS[c]?.name ?? c}</th>`)}<th>最後回報</th></tr>
@@ -164,16 +169,39 @@ ${changed.map((c) => html`<tr><td class="num">${c.seq || ""}</td><td class="mono
   : html`<p class="mute">兩次檢測結果相同。</p>`}`;
 }
 
-export function agentPage(info: { size: number; uploaded: string; sha256?: string } | null) {
+export function agentPage(info: AgentInfo | null, notice: string | null) {
   return html`<h1>上架檢測程式</h1>
+${notice ? html`<div class="notice">${notice}</div>` : ""}
 ${info
-  ? html`<p>目前版本：${(info.size / 1048576).toFixed(1)} MB・${fmtTime(info.uploaded)}${info.sha256 ? html`<br><span class="mono">SHA256 ${info.sha256}</span>` : ""}</p>`
+  ? html`<table><tr><th>來源</th><th>大小</th><th>更新時間</th><th>SHA256</th></tr>
+<tr><td>${info.source === "github" ? "GitHub" : html`網頁上傳${info.by ? html` <span class="mute small">${info.by}</span>` : ""}`}</td><td>${(info.size / 1048576).toFixed(1)} MB</td><td>${fmtTime(info.uploaded)}</td><td class="mono">${info.sha256 || "—"}</td></tr></table>`
   : html`<p class="mute">尚未上架。</p>`}
+<h2>從 GitHub 更新</h2>
+<div class="row">
+<span class="mute small"><a href="https://github.com/${GITHUB_REPO}/releases/tag/${RELEASE_TAG}" rel="noopener" target="_blank">${GITHUB_REPO} · ${RELEASE_TAG}</a>，每小時自動同步</span>
+<form class="inline" method="post" action="/manage/agent/sync"><button class="btn small">立即同步</button></form>
+</div>
+<h2>網頁上傳</h2>
 <form method="post" action="/manage/agent" enctype="multipart/form-data" class="row">
 <input type="file" name="file" accept=".zip" required>
-<button class="btn">上傳 GCBChecker.zip</button></form>`;
+<button class="btn small">上傳 GCBChecker.zip</button></form>`;
 }
 
-export function messagePage(title: string, message: string) {
-  return html`<h1>${title}</h1><p>${message}</p><p><a href="/manage">回單位管理</a></p>`;
+export interface UploadRow { name: string; ok: boolean; message: string; host?: string; pack?: string; scanId?: string }
+
+export function uploadResultPage(unit: { id: string; name: string }, rows: UploadRow[]) {
+  return html`<p class="small"><a href="/manage/units/${unit.id}">${unit.name}</a></p>
+<h1>上傳檢測報告</h1>
+${rows.length
+  ? html`<table><tr><th>檔案</th><th>電腦名稱</th><th>基準</th><th>結果</th></tr>
+${rows.map((r) => html`<tr><td class="small">${r.name}</td><td>${r.host ?? ""}</td><td>${r.pack ?? ""}</td><td>${r.ok
+    ? html`<span class="tag pass">${r.message}</span>${r.scanId ? html` <a class="small" href="/manage/scans/${r.scanId}">檢視</a>` : ""}`
+    : html`<span class="tag fail">${r.message}</span>`}</td></tr>`)}
+</table>`
+  : html`<p class="mute">沒有選擇檔案。</p>`}
+<p><a href="/manage/units/${unit.id}">回單位頁</a></p>`;
+}
+
+export function messagePage(title: string, message: string, back: [string, string] = ["/manage", "回單位管理"]) {
+  return html`<h1>${title}</h1><p>${message}</p><p><a href="${back[0]}">${back[1]}</a></p>`;
 }

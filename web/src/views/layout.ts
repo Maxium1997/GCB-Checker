@@ -14,7 +14,7 @@ header{border-bottom:1px solid var(--line);background:var(--panel)}
 .bar{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:28px}
 .brand{font-weight:700;font-size:18px;color:var(--ink);letter-spacing:.02em}
 nav{display:flex;gap:20px;flex:1}nav a{color:var(--mute)}nav a.on{color:var(--ink);font-weight:600}
-.who{color:var(--mute);font-size:13px}
+.who{color:var(--mute);font-size:13px;display:flex;gap:12px;white-space:nowrap}
 main{max-width:1180px;margin:0 auto;padding:32px 24px 64px}
 h1{font-size:26px;margin:0 0 20px;font-weight:650}h2{font-size:18px;margin:32px 0 12px;font-weight:650}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
@@ -50,7 +50,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:6px 0}
 
 export function layout(title: string, active: string, user: User | null, body: Content) {
   const link = (href: string, key: string, label: string) =>
-    html`<a href="${href}" class="${active === key ? "on" : ""}">${label}</a>`;
+    html`<a href="${href}"${active === key ? html` class="on" aria-current="page"` : ""}>${label}</a>`;
   return html`<!doctype html>
 <html lang="zh-Hant-TW">
 <head>
@@ -66,7 +66,7 @@ export function layout(title: string, active: string, user: User | null, body: C
 <header><div class="bar">
 <a class="brand" href="/">TWGCB</a>
 <nav>${link("/", "home", "首頁")}${link("/download", "download", "檢測程式")}${link("/docs", "docs", "文件中心")}${link("/manage", "manage", "單位管理")}</nav>
-${user ? html`<span class="who">${user.email}</span>` : ""}
+<span class="who">${user ? html`${user.email}<a href="/cdn-cgi/access/logout">登出</a>` : html`<a href="/manage">登入</a>`}</span>
 </div></header>
 <main>${body}</main>
 </body>

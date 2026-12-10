@@ -76,7 +76,8 @@ Cloudflare Worker（TypeScript＋Hono），部署為 `twgcbtool`、網址 https:
 | `/manage/...` | 單位、電腦、檢測結果、比較、CSV 匯出、成員、換發金鑰、單位版檢測程式下載 | Cloudflare Access |
 
 - 資料庫 D1 `twgcb-db`（`web/migrations`），檢測紀錄保存 30 天，每日 02:00（台北）自動清除。
-- 單位版檢測程式：管理者上架 `GCBChecker.zip`（GitHub Actions 的 `GCBChecker` 下載檔）到 R2 後，網站下載時在 ZIP 內加入含單位回報金鑰的 `config.json`。
+- 檢測程式來源：main 建置成功後，GitHub Actions 發布到 Release `agent-latest`，網站每小時同步到 R2（`/manage/agent` 可立即同步，也可網頁上傳）。下載單位版時在 ZIP 內加入含單位回報金鑰的 `config.json`。
+- 無法連網的電腦：把 `reports` 內的 `.json` 在單位頁上傳匯入。
 - 回報金鑰為 `HMAC(REPORT_KEY_SECRET, 單位代號.版本)`，不存資料庫；換發金鑰即讓舊版失效。
 - 文件中心清單在 `web/src/data/documents.json`；規則名稱由 `npm run rules` 從 `rules/packs` 產生。
 
