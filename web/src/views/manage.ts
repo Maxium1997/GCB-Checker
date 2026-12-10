@@ -1,5 +1,5 @@
 import { html } from "hono/html";
-import { PACKS } from "../catalog";
+import { PACKS, SCOPES, type Scope } from "../catalog";
 import { GITHUB_REPO, RELEASE_TAG, type AgentInfo } from "../agent";
 import type { StoredResult } from "../reports";
 import { fmtTime, statusTag, summaryCards } from "./layout";
@@ -17,7 +17,7 @@ ${units.length
   ? html`<table><tr><th>單位</th><th>代號</th><th class="num">電腦</th><th class="num">檢測紀錄</th><th>身分</th></tr>
 ${units.map((u) => html`<tr><td><a href="/manage/units/${u.id}">${u.name}</a></td><td class="mono">${u.id}</td><td class="num">${u.hosts}</td><td class="num">${u.scans}</td><td>${ROLE[u.role] ?? u.role}</td></tr>`)}
 </table>`
-  : html`<p class="mute">尚未加入任何單位，請洽系統管理者。</p>`}
+  : html`<p class="mute">${superAdmin ? "尚無單位，請在下方新增。" : "尚未加入任何單位，請洽系統管理者。"}</p>`}
 ${superAdmin
   ? html`<h2>新增單位</h2>
 <form method="post" action="/manage/units" class="row">
@@ -55,7 +55,11 @@ export function unitPage(opts: {
   for (const s of latest) { totals.total += s.total; totals.pass += s.pass; totals.fail += s.fail; totals.error += s.error; totals.manual += s.manual; }
   return html`<h1>${unit.name}</h1>
 <div class="row">
-${agentReady ? html`<a class="btn" href="/manage/units/${unit.id}/agent.zip">下載單位版檢測程式</a>` : html`<span class="mute">檢測程式尚未上架</span>`}
+${agentReady
+  ? html`<form method="get" action="/manage/units/${unit.id}/agent.zip" class="inline row" style="margin:0">
+<select name="scope">${(Object.keys(SCOPES) as Scope[]).map((k) => html`<option value="${k}">${k === "all" ? "全部項目" : `只檢查 ${SCOPES[k].label}`}</option>`)}</select>
+<button class="btn">下載單位版檢測程式</button></form>`
+  : html`<span class="mute">檢測程式尚未上架</span>`}
 <a class="btn ghost" href="/manage/units/${unit.id}/latest.csv">匯出最新結果 CSV</a>
 </div>
 <h2>電腦（${hosts.length}）</h2>

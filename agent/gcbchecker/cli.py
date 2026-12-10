@@ -26,6 +26,67 @@ def find_rules_dir(explicit: Path | None) -> Path:
     return bundled_dir() / "rules" / "packs"
 
 
+PRODUCT_LABEL = {
+    "windows11": "Windows 11",
+    "windows10": "Windows 10",
+    "chrome": "Google Chrome",
+    "edge": "Microsoft Edge",
+}
+SUPPORTED = "Windows 10／11 用戶端版本、Google Chrome、Microsoft Edge"
+
+
+def skip_reason(pack, host) -> str:
+    """此電腦不適用該規則包的原因；適用時回傳空字串。"""
+    product = pack.baseline.product
+    if product in host.products:
+        return ""
+    if product in ("windows11", "windows10"):
+        if (host.installation_type or "").lower() not in ("", "client"):
+            return f"此電腦為 {host.os_name}（{host.installation_type}），本基準只適用 {PRODUCT_LABEL[product]} 用戶端"
+        return f"此電腦為 {host.os_name}，不是 {PRODUCT_LABEL[product]}"
+    return f"此電腦未安裝 {PRODUCT_LABEL.get(product, product)}"
+
+
+def select_packs(packs, host, requested: list[str], force: bool = False):
+    """依指定範圍與本機環境挑出要執行的規則包，回傳（執行清單, [(規則包, 略過原因)]）。"""
+    if requested:
+        unknown = [c for c in requested if c not in {p.baseline.code for p in packs}]
+        packs = [p for p in packs if p.baseline.code in requested]
+        skipped = [(None, f"找不到規則檔 {c}") for c in unknown]
+    else:
+        skipped = []
+    run_list = []
+    for p in packs:
+        reason = "" if force else skip_reason(p, host)
+        if reason:
+            if requested:
+                skipped.append((p, reason))
+        else:
+            run_list.append(p)
+    return run_list, skipped
+
+
+def choose_interactively(packs, ask=input) -> list:
+    """雙擊執行時讓使用者選擇檢查項目；直接按 Enter 檢查全部。"""
+    if len(packs) <= 1:
+        return packs
+    print("\n請選擇要檢查的項目：")
+    print("  0. 全部（直接按 Enter）")
+    for i, p in enumerate(packs, 1):
+        print(f"  {i}. {p.baseline.code} {p.baseline.name}")
+    while True:
+        try:
+            answer = ask("輸入編號，可用逗號分隔多項：").strip()
+        except EOFError:
+            return packs
+        if answer in ("", "0"):
+            return packs
+        picks = [a.strip() for a in answer.replace("，", ",").split(",") if a.strip()]
+        if all(a.isdigit() and 1 <= int(a) <= len(packs) for a in picks):
+            return [packs[int(a) - 1] for a in dict.fromkeys(picks)]
+        print("編號不正確，請重新輸入。")
+
+
 def product_version(host, product: str) -> str:
     return {"chrome": host.chrome_version, "edge": host.edge_version}.get(product, "")
 
@@ -38,6 +99,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--offline", action="store_true", help="不回報伺服器，只產生離線報告")
     ap.add_argument("--server", help="回報伺服器網址")
     ap.add_argument("--key", help="單位回報金鑰")
+    ap.add_argument("--all", action="store_true", help="不詢問，直接檢查所有適用項目")
+    ap.add_argument("--force", action="store_true", help="與 --pack 併用：不判斷環境，強制執行指定規則包")
     ap.add_argument("--no-pause", action="store_true", help="結束時不等待按鍵")
     ap.add_argument("--version", action="version", version=f"GCBChecker {__version__}")
     return ap
@@ -68,7 +131,10 @@ def run(args) -> int:
 
     registry = WindowsRegistry()
     host = host_info(registry)
-    print(f"GCBChecker {__version__}｜{host.hostname}｜{host.os_name}")
+    print(f"GCBChecker {__version__}｜{host.hostname}")
+    detected = [PRODUCT_LABEL[p] for p in host.products if p in PRODUCT_LABEL and p not in ("windows11", "windows10")]
+    print(f"作業系統：{host.os_name}（組建 {host.os_build}）")
+    print(f"瀏覽器：{'、'.join(detected) if detected else '未偵測到 Chrome 或 Edge'}")
 
     rules_dir = find_rules_dir(args.rules)
     try:
@@ -76,13 +142,16 @@ def run(args) -> int:
     except RulePackError as exc:
         print(f"規則檔有誤：{exc}")
         return 3
-    if args.pack:
-        packs = [p for p in packs if p.baseline.code in args.pack]
-    else:
-        packs = [p for p in packs if p.baseline.product in host.products]
+    requested = args.pack or cfg.packs
+    packs, skipped = select_packs(packs, host, requested, force=args.force and bool(args.pack))
+    for pack, reason in skipped:
+        label = f"{pack.baseline.code} {pack.baseline.name}：" if pack else ""
+        print(f"略過 {label}{reason}")
     if not packs:
-        print(f"在 {rules_dir} 找不到適用此電腦的規則檔。")
+        print(f"\n此電腦沒有可檢查的項目。本程式支援：{SUPPORTED}。")
         return 3
+    if not requested and not args.all and not args.no_pause and sys.stdin and sys.stdin.isatty():
+        packs = choose_interactively(packs)
 
     out_dir = args.out or app_dir() / "reports"
     sources = Sources(registry=registry, secedit=export_secedit, auditpol=export_auditpol)

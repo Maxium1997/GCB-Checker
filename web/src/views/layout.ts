@@ -8,6 +8,7 @@ const CSS = `
 :root{--bg:#f7f9fa;--panel:#fff;--ink:#1f3038;--mute:#5d6f77;--line:#dde4e7;--accent:#0d7480;--accent-soft:#e3f0f1;
 --pass:#2f7d4f;--fail:#b4402f;--error:#a8730f;--manual:#53607a;--na:#8a969b}
 *{box-sizing:border-box}
+html{scrollbar-gutter:stable;overflow-y:scroll}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Host Grotesk","Noto Sans TC",system-ui,sans-serif}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 header{border-bottom:1px solid var(--line);background:var(--panel)}

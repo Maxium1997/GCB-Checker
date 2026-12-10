@@ -39,3 +39,15 @@ export function docUrl(file: DocFile): string {
 export function ruleCount(code: string): number {
   return Object.keys(PACKS[code]?.rules ?? {}).length;
 }
+
+/** 下載範圍：全部，或只檢查作業系統／Chrome／Edge。 */
+export const SCOPES = {
+  all: { label: "全部", file: "GCBChecker.zip", codes: [] as string[] },
+  os: { label: "作業系統", file: "GCBChecker-OS.zip", codes: Object.values(PACKS).filter((p) => p.category === "作業系統").map((p) => p.code) },
+  chrome: { label: "Google Chrome", file: "GCBChecker-Chrome.zip", codes: Object.values(PACKS).filter((p) => p.product === "chrome").map((p) => p.code) },
+  edge: { label: "Microsoft Edge", file: "GCBChecker-Edge.zip", codes: Object.values(PACKS).filter((p) => p.product === "edge").map((p) => p.code) },
+};
+export type Scope = keyof typeof SCOPES;
+export function scopeOf(v: string | undefined | null): Scope {
+  return v && v in SCOPES ? (v as Scope) : "all";
+}

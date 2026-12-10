@@ -1,5 +1,5 @@
 import { html } from "hono/html";
-import { DOCS, PACKS, docUrl, ruleCount } from "../catalog";
+import { DOCS, PACKS, SCOPES, docUrl, ruleCount, type Scope } from "../catalog";
 
 export function homePage(agentReady: boolean) {
   const packs = Object.values(PACKS);
@@ -21,15 +21,26 @@ ${agentReady ? "" : html`<p class="mute small">檢測程式尚未上架。</p>`}
 
 export function downloadPage(agentReady: boolean, updated: string | null) {
   return html`<h1>檢測程式</h1>
-<div class="row">
+<div class="notice" id="osnote" hidden>你目前使用的是 <b id="osname"></b>。檢測程式只能在 Windows 10／11 電腦上執行，請在要檢查的 Windows 電腦上下載。<a href="#" id="showdl">仍要下載</a></div>
+<div id="dl">
 ${agentReady
-  ? html`<a class="btn" href="/download/GCBChecker.zip">下載 GCBChecker.zip</a>${updated ? html`<span class="mute small">更新：${updated}</span>` : ""}`
-  : html`<span class="mute">檢測程式尚未上架。</span>`}
+  ? html`<div class="grid">
+${(Object.keys(SCOPES) as Scope[]).map((k) => html`<a class="card" href="/download/${SCOPES[k].file}"><h3>${k === "all" ? "全部項目" : `只檢查 ${SCOPES[k].label}`}</h3><p class="mono">${SCOPES[k].file}</p><p>${k === "all"
+    ? "自動檢查本機適用的所有基準"
+    : SCOPES[k].codes.map((c) => PACKS[c].name).join("、")}</p></a>`)}
+</div>${updated ? html`<p class="mute small">更新：${updated}</p>` : ""}`
+  : html`<p class="mute">檢測程式尚未上架。</p>`}
 </div>
+<script>
+(()=>{const ua=navigator.userAgent,p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+const name=/iPhone|iPad|iPod/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Mac/.test(p)||/Mac OS X/.test(ua)?'macOS':/CrOS/.test(ua)?'ChromeOS':/Linux/.test(p)?'Linux':'';
+if(!name)return;document.getElementById('osname').textContent=name;document.getElementById('osnote').hidden=false;
+const dl=document.getElementById('dl');dl.hidden=true;document.getElementById('showdl').addEventListener('click',e=>{e.preventDefault();dl.hidden=false;e.target.remove();});})();
+</script>
 <h2>使用方式</h2>
 <ol class="steps">
 <li>解壓縮後，在 <span class="mono">GCBChecker.exe</span> 按右鍵選「以系統管理員身分執行」。</li>
-<li>程式自動判斷 Windows 版本與已安裝的 Chrome、Edge，只檢測適用的基準。</li>
+<li>程式先顯示偵測到的 Windows 版本與瀏覽器，再讓你選擇要檢查的項目（直接按 Enter 檢查全部）；不適用的項目會說明原因並略過，例如未安裝 Chrome 或為 Windows Server。</li>
 <li>報告存在程式旁的 <span class="mono">reports</span> 資料夾：<span class="mono">Report_TWGCB編號 名稱_電腦名稱.csv</span> 與 <span class="mono">.html</span>。</li>
 <li>從單位管理頁下載的版本內含單位回報金鑰，連網時會自動把結果回報到本網站；公開版不回報。</li>
 <li>無法連網的電腦，可把 <span class="mono">reports</span> 內的 <span class="mono">.json</span> 帶到可連網的電腦，在單位頁上傳。</li>
@@ -40,6 +51,7 @@ ${agentReady
 <tr><td class="mono">--offline</td><td>不回報，只產生報告</td></tr>
 <tr><td class="mono">--pack TWGCB-01-010</td><td>只檢測指定基準（可重複）</td></tr>
 <tr><td class="mono">--out 資料夾</td><td>報告輸出位置</td></tr>
+<tr><td class="mono">--all</td><td>不詢問，檢查全部適用項目</td></tr>
 <tr><td class="mono">--no-pause</td><td>結束時不等待按鍵（排程使用）</td></tr>
 </table>`;
 }
