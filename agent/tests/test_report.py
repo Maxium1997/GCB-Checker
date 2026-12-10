@@ -41,3 +41,13 @@ def test_detect_products():
     assert detect_products(reg2)[0] == ["windows10"]
     reg3 = DictRegistry({("HKLM", cv, "CurrentBuildNumber"): "20348", ("HKLM", cv, "InstallationType"): "Server"})
     assert detect_products(reg3)[0] == []
+
+
+def test_report_shows_na_and_user(tmp_path):
+    from dataclasses import replace
+    res = Engine(_sources(), product_version="145").run(parse_pack(PACK))
+    host = replace(HOST, user="CORP\\alice")
+    html = write_reports(res, host, datetime(2026, 12, 10, 9, 30), tmp_path)["html"].read_text(encoding="utf-8")
+    assert "CORP\\alice" in html
+    if res.summary["na"]:
+        assert "不適用數量" in html

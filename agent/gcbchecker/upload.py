@@ -21,8 +21,18 @@ class UploadResult:
     report_id: str = ""
 
 
+def check_server(server: str) -> str:
+    """回報金鑰會放在標頭中送出，只允許 HTTPS。回傳錯誤訊息，正確時回傳空字串。"""
+    if not server.lower().startswith("https://"):
+        return f"回報伺服器必須使用 https：{server}"
+    return ""
+
+
 def upload(payload: dict, server: str, unit_key: str, timeout: float = 20) -> UploadResult:
     """上傳單一規則包的結果。unit_key 是單位的回報金鑰，隨下載連結提供。"""
+    err = check_server(server)
+    if err:
+        return UploadResult(False, err)
     url = server.rstrip("/") + REPORT_PATH
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(url, data=body, method="POST", headers={
@@ -34,6 +44,9 @@ def upload(payload: dict, server: str, unit_key: str, timeout: float = 20) -> Up
         with urllib.request.urlopen(req, timeout=timeout, context=ssl.create_default_context()) as resp:
             data = json.loads(resp.read().decode("utf-8") or "{}")
             return UploadResult(True, "已回報", str(data.get("id", "")))
+    except ValueError:
+        # 伺服器回應不是 JSON（例如代理伺服器的錯誤頁），不能當成已回報。
+        return UploadResult(False, "伺服器回應格式不正確")
     except urllib.error.HTTPError as exc:
         detail = ""
         try:

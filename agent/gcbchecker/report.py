@@ -21,13 +21,29 @@ _env = Environment(loader=FileSystemLoader(Path(__file__).resolve().parent / "te
                    autoescape=select_autoescape(["html"]))
 
 
+_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+
+
 def safe_name(text: str) -> str:
-    return re.sub(r'[\\/:*?"<>|]+', "-", text).strip()
+    """Windows 檔名不可含的字元、控制字元與結尾的點或空白都換掉；保留名稱前加底線。"""
+    name = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "-", text).strip().rstrip(". ")
+    if name.split(".")[0].upper() in _RESERVED:
+        name = "_" + name
+    return name or "_"
+
+
+def csv_cell(value):
+    """避免 Excel 把以 = + - @ 開頭的文字當成公式；純數字（例如 -1）照原樣保留。"""
+    if not isinstance(value, str) or not value or value[0] not in "=+-@\t\r":
+        return value
+    if re.fullmatch(r"[-+]?\d+(\.\d+)?", value):
+        return value
+    return "'" + value
 
 
 def report_stem(result: PackResult, host: HostInfo) -> str:
     b = result.pack.baseline
-    return safe_name(f"Report_{b.code} {b.name}_{host.hostname}")
+    return safe_name(f"Report_{b.code} {b.name}_{safe_name(host.hostname)}")
 
 
 def write_csv(result: PackResult, path: Path) -> None:
@@ -36,8 +52,8 @@ def write_csv(result: PackResult, path: Path) -> None:
         w = csv.writer(f)
         w.writerow(CSV_HEADER)
         for r in result.results:
-            w.writerow([r.rule.seq, r.rule.id, r.rule.category, r.rule.title, r.rule.expected,
-                        r.actual, r.status.label, r.detail])
+            w.writerow([csv_cell(c) for c in (r.rule.seq, r.rule.id, r.rule.category, r.rule.title,
+                                              r.rule.expected, r.actual, r.status.label, r.detail)])
 
 
 def write_html(result: PackResult, host: HostInfo, scanned_at: datetime, path: Path) -> None:

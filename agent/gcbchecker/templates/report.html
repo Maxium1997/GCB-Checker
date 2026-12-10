@@ -39,6 +39,7 @@ footer{color:var(--muted);font-size:12px;margin-top:20px}
 <div class="meta">
 <span>電腦名稱：{{ host.hostname }}</span>
 <span>作業系統：{{ host.os_name }}</span>
+{% if host.user %}<span>檢測帳戶：{{ host.user }}（使用者設定類規則以此帳戶為準）</span>{% endif %}
 <span>檢測時間：{{ scanned_at }}</span>
 <span>基準版本：{{ baseline.doc_version }}</span>
 </div>
@@ -48,6 +49,7 @@ footer{color:var(--muted);font-size:12px;margin-top:20px}
 <div class="card fail"><div class="n">{{ summary.fail }}</div><div class="k">不符合數量</div></div>
 <div class="card error"><div class="n">{{ summary.error }}</div><div class="k">異常數量</div></div>
 {% if summary.manual %}<div class="card manual"><div class="n">{{ summary.manual }}</div><div class="k">人工確認數量</div></div>{% endif %}
+{% if summary.na %}<div class="card na"><div class="n">{{ summary.na }}</div><div class="k">不適用數量</div></div>{% endif %}
 </div>
 <div class="tabs" role="group">
 <button type="button" data-f="all" aria-pressed="true">全部</button>
@@ -55,6 +57,7 @@ footer{color:var(--muted);font-size:12px;margin-top:20px}
 <button type="button" data-f="error" aria-pressed="false">異常</button>
 {% if summary.manual %}<button type="button" data-f="manual" aria-pressed="false">人工確認</button>{% endif %}
 <button type="button" data-f="pass" aria-pressed="false">符合</button>
+{% if summary.na %}<button type="button" data-f="na" aria-pressed="false">不適用</button>{% endif %}
 </div>
 <div class="wrap">
 <table>

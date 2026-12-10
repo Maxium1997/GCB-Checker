@@ -37,14 +37,25 @@ def test_every_rule_is_checkable(packs):
 def test_compliant_machine_passes_everything(packs):
     for p in packs:
         reg, sec, audit = build([p])
-        res = Engine(Sources(registry=reg, secedit=lambda: sec, auditpol=lambda: audit)).run(p)
+        # 版本 1 早於所有「僅適用 N 版以前」的界線，所以每條規則都會實際檢測
+        res = Engine(Sources(registry=reg, secedit=lambda: sec, auditpol=lambda: audit), product_version="1").run(p)
         bad = [(r.rule.id, r.status.value, r.detail) for r in res.results if r.status != Status.PASS]
         assert not bad, bad[:5]
 
 
 def test_empty_machine_has_no_errors(packs):
-    empty = Sources(registry=DictRegistry(), secedit=lambda: SeceditSource({}), auditpol=lambda: AuditSource({}))
+    sections = {"system access": {}, "privilege rights": {}}
+    empty = Sources(registry=DictRegistry(), secedit=lambda: SeceditSource(sections), auditpol=lambda: AuditSource({}))
     for p in packs:
-        res = Engine(empty).run(p)
+        res = Engine(empty, product_version="1").run(p)
         assert res.summary["error"] == 0
         assert res.summary["fail"] > len(p.rules) * 0.5
+
+
+def test_missing_privilege_section_is_error(packs):
+    win11 = next(p for p in packs if p.baseline.code == "TWGCB-01-010")
+    src = Sources(registry=DictRegistry(), secedit=lambda: SeceditSource({"system access": {}}),
+                  auditpol=lambda: AuditSource({}))
+    res = Engine(src).run(win11)
+    rights = [r for r in res.results if r.rule.check and r.rule.check.get("section") == "Privilege Rights"]
+    assert rights and all(r.status == Status.ERROR for r in rights)

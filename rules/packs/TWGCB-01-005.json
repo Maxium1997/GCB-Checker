@@ -189,6 +189,13 @@
       "key": "LockoutDuration",
       "op": "eq",
       "data": -1
+     },
+     {
+      "type": "secedit",
+      "section": "System Access",
+      "key": "LockoutDuration",
+      "op": "eq",
+      "data": 0
      }
     ]
    },

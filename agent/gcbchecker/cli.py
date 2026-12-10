@@ -13,7 +13,7 @@ from gcbchecker.engine import Engine, Sources
 from gcbchecker.report import to_payload, write_reports
 from gcbchecker.rules import RulePackError, load_packs
 from gcbchecker.system import host_info, is_admin, is_windows
-from gcbchecker.upload import upload
+from gcbchecker.upload import check_server, upload
 
 
 def find_rules_dir(explicit: Path | None) -> Path:
@@ -88,7 +88,8 @@ def choose_interactively(packs, ask=input) -> list:
 
 
 def product_version(host, product: str) -> str:
-    return {"chrome": host.chrome_version, "edge": host.edge_version}.get(product, "")
+    return {"chrome": host.chrome_version, "edge": host.edge_version,
+            "windows10": host.os_release, "windows11": host.os_release}.get(product, "")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -98,7 +99,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--pack", action="append", help="只執行指定的 TWGCB 編號，可重複指定")
     ap.add_argument("--offline", action="store_true", help="不回報伺服器，只產生離線報告")
     ap.add_argument("--server", help="回報伺服器網址")
-    ap.add_argument("--key", help="單位回報金鑰")
+    ap.add_argument("--key", help="單位回報金鑰（測試用；一般請用下載時附的 config.json）")
     ap.add_argument("--all", action="store_true", help="不詢問，直接檢查所有適用項目")
     ap.add_argument("--force", action="store_true", help="與 --pack 併用：不判斷環境，強制執行指定規則包")
     ap.add_argument("--no-pause", action="store_true", help="結束時不等待按鍵")
@@ -128,6 +129,9 @@ def run(args) -> int:
     server = args.server or cfg.server
     unit_key = args.key or cfg.unit_key
     online = not args.offline and cfg.upload and bool(unit_key)
+    if online and check_server(server):
+        print(f"{check_server(server)}，改為離線模式。")
+        online = False
 
     registry = WindowsRegistry()
     host = host_info(registry)
@@ -157,6 +161,8 @@ def run(args) -> int:
     sources = Sources(registry=registry, secedit=export_secedit, auditpol=export_auditpol)
     scanned_at = datetime.now()
     exit_code = 0
+    pending = []
+    # 先產生全部報告再回報，回報失敗不會影響其他規則包的報告。
     for pack in packs:
         b = pack.baseline
         engine = Engine(sources, product_version=product_version(host, b.product))
@@ -168,11 +174,21 @@ def run(args) -> int:
               + (f"｜人工確認 {s['manual']}" if s["manual"] else "")
               + (f"｜不適用 {s['na']}" if s["na"] else ""))
         print(f"  報告：{paths['html']}")
-        if online:
-            res = upload(to_payload(result, host, scanned_at), server, unit_key)
-            print(f"  回報：{res.message}")
-            if not res.ok:
+        pending.append(result)
+    if online:
+        print()
+        for result in pending:
+            b = result.pack.baseline
+            try:
+                res = upload(to_payload(result, host, scanned_at), server, unit_key)
+                ok, message = res.ok, res.message
+            except Exception as exc:  # 任何意外都不能中斷後續回報
+                ok, message = False, f"回報失敗：{exc}"
+            print(f"回報 {b.code}：{message}")
+            if not ok:
                 exit_code = 4
+        if exit_code:
+            print("部分結果未回報，可將 reports 資料夾內的 .json 檔交給管理者匯入。")
     if not online:
         print("\n未回報伺服器（離線模式）。可將 reports 資料夾內的 .json 檔交給管理者匯入。")
     return exit_code

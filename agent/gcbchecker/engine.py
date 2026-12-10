@@ -79,7 +79,7 @@ class Engine:
         return ok, display(actual)
 
     def not_applicable(self, rule) -> str:
-        """依規則的適用版本判斷；版本未知時照常檢測。"""
+        """依規則的適用版本判斷。版本未知時由 run_rule 記為異常。"""
         major = self.product_major
         if major is None or not rule.applies:
             return ""
@@ -91,6 +91,9 @@ class Engine:
         return ""
 
     def run_rule(self, rule) -> RuleResult:
+        if rule.applies and self.product_major is None:
+            # 不知道版本就無法判斷這條是否適用，記為異常比誤判為不符合好。
+            return RuleResult(rule, Status.ERROR, "", "無法取得產品版本，無法判斷是否適用")
         reason = self.not_applicable(rule)
         if reason:
             return RuleResult(rule, Status.NA, "", reason)
