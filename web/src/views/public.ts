@@ -19,7 +19,7 @@ ${packs.map(
 ${agentReady ? "" : html`<p class="mute small">檢測程式尚未上架。</p>`}`;
 }
 
-export function downloadPage(agentReady: boolean, updated: string | null) {
+export function downloadPage(agentReady: boolean, updated: string | null, superAdmin = false) {
   return html`<h1>檢測程式</h1>
 <div class="notice" id="osnote" hidden>你目前使用的是 <b id="osname"></b>。檢測程式只能在 Windows 10／11 電腦上執行，請在要檢查的 Windows 電腦上下載。<a href="#" id="showdl">仍要下載</a></div>
 <div id="dl">
@@ -29,7 +29,7 @@ ${(Object.keys(SCOPES) as Scope[]).map((k) => html`<a class="card" href="/downlo
     ? "自動檢查本機適用的所有基準"
     : SCOPES[k].codes.map((c) => PACKS[c].name).join("、")}</p></a>`)}
 </div>${updated ? html`<p class="mute small">更新：${updated}</p>` : ""}`
-  : html`<p class="mute">檢測程式尚未上架。</p>`}
+  : html`<p class="mute">檢測程式尚未上架。${superAdmin ? html` <a href="/manage/agent">前往上架</a>` : ""}</p>`}
 </div>
 <script>
 (()=>{const ua=navigator.userAgent,p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
