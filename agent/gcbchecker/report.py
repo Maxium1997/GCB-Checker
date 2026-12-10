@@ -1,0 +1,83 @@
+"""產出離線報告：CSV、HTML 與上傳用 JSON。"""
+
+from __future__ import annotations
+
+import csv
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+from gcbchecker import __version__
+from gcbchecker.models import PackResult, Status
+from gcbchecker.system import HostInfo
+
+CSV_HEADER = ["項次", "TWGCB-ID", "類別", "原則設定名稱", "GCB設定值", "目前設定值", "檢測結果", "備註"]
+
+# 以檔案路徑載入範本，打包成 EXE 後同樣可用
+_env = Environment(loader=FileSystemLoader(Path(__file__).resolve().parent / "templates"),
+                   autoescape=select_autoescape(["html"]))
+
+
+def safe_name(text: str) -> str:
+    return re.sub(r'[\\/:*?"<>|]+', "-", text).strip()
+
+
+def report_stem(result: PackResult, host: HostInfo) -> str:
+    b = result.pack.baseline
+    return safe_name(f"Report_{b.code} {b.name}_{host.hostname}")
+
+
+def write_csv(result: PackResult, path: Path) -> None:
+    # utf-8-sig 讓 Excel 直接以 UTF-8 開啟中文。
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(CSV_HEADER)
+        for r in result.results:
+            w.writerow([r.rule.seq, r.rule.id, r.rule.category, r.rule.title, r.rule.expected,
+                        r.actual, r.status.label, r.detail])
+
+
+def write_html(result: PackResult, host: HostInfo, scanned_at: datetime, path: Path) -> None:
+    html = _env.get_template("report.html").render(
+        baseline=result.pack.baseline,
+        pack=result.pack,
+        host=host,
+        summary=result.summary,
+        results=result.results,
+        scanned_at=scanned_at.strftime("%Y-%m-%d %H:%M"),
+        version=__version__,
+        Status=Status,
+    )
+    path.write_text(html, encoding="utf-8")
+
+
+def to_payload(result: PackResult, host: HostInfo, scanned_at: datetime) -> dict:
+    b = result.pack.baseline
+    return {
+        "format": "gcbchecker-report/1",
+        "agent_version": __version__,
+        "scanned_at": scanned_at.astimezone().isoformat(timespec="seconds"),
+        "host": host.to_dict(),
+        "pack": {"pack_id": result.pack.pack_id, "sha256": result.pack.sha256,
+                 "code": b.code, "name": b.name, "doc_version": b.doc_version},
+        "summary": result.summary,
+        "results": [{"id": r.rule.id, "status": r.status.value, "actual": r.actual, "detail": r.detail}
+                    for r in result.results],
+    }
+
+
+def write_json(payload: dict, path: Path) -> None:
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def write_reports(result: PackResult, host: HostInfo, scanned_at: datetime, out_dir: Path) -> dict[str, Path]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stem = report_stem(result, host)
+    paths = {"csv": out_dir / f"{stem}.csv", "html": out_dir / f"{stem}.html", "json": out_dir / f"{stem}.json"}
+    write_csv(result, paths["csv"])
+    write_html(result, host, scanned_at, paths["html"])
+    write_json(to_payload(result, host, scanned_at), paths["json"])
+    return paths

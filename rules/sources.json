@@ -1,0 +1,101 @@
+{
+ "note": "資安院 GCB 官方檔案。下載後放在同一資料夾，執行 python -m gcbrules 產生規則包。",
+ "files": {
+  "GCB-Windows11-gposv1.2_1141106.zip": {
+   "url": "https://download.nics.nat.gov.tw/api/v4/file-service/UploadFile/attachfilegcb/GCB-Windows11-gposv1.2_1141106.zip",
+   "sha256": "5c8bd3e56e115862504339e9867f9b3e2295ddac5996b66bab9f3afacd8a2eb5"
+  },
+  "GCB-Windows10-gposv1.3_1130315.zip": {
+   "url": "https://download.nics.nat.gov.tw/api/v4/file-service/UploadFile/attachfilegcb/GCB-Windows10-gposv1.3_1130315.zip",
+   "sha256": "3aec2684a0fba642f0c1d17be3df58528cd98037eaaad37950822fb3a466215c"
+  },
+  "GCB-GoogleChrome-gposv1.4_1150306.zip": {
+   "url": "https://download.nics.nat.gov.tw/api/v4/file-service/UploadFile/attachfilegcb/GCB-GoogleChrome-gposv1.4_1150306.zip",
+   "sha256": "7c6b95a1075b5beee1ba1f38321863f09c0b1827aa097472d3857cfd2f633bbe"
+  },
+  "GCB-MicrosoftEdge-gposv1.1_1131213.zip": {
+   "url": "https://download.nics.nat.gov.tw/api/v4/file-service/UploadFile/attachfilegcb/GCB-MicrosoftEdge-gposv1.1_1131213.zip",
+   "sha256": "bcf8102d30cc3383eb759faf4229f5f965d435abc8f2470303ee7b354b33cda7"
+  },
+  "TWGCB-01-010_Microsoft Windows 11政府組態基準說明文件v1.1_1141105.docx": {
+   "url": "https://download.nics.nat.gov.tw/api/v4/file-service/UploadFile/attachfilegcb/TWGCB-01-010_Microsoft%20Windows%2011%E6%94%BF%E5%BA%9C%E7%B5%84%E6%85%8B%E5%9F%BA%E6%BA%96%E8%AA%AA%E6%98%8E%E6%96%87%E4%BB%B6v1.1_1141105.docx",
+   "sha256": "a679a0d817bad796f3934a4298a23d10af7a52fe4cb284225131a9a3565e7208"
+  },
+  "TWGCB-01-005_Microsoft Windows 10政府組態基準說明文件v1.4_1101220.docx": {
+   "url": "https://download.nics.nat.gov.tw/api/v4/file-service/UploadFile/attachfilegcb/TWGCB-01-005_Microsoft%20Windows%2010%E6%94%BF%E5%BA%9C%E7%B5%84%E6%85%8B%E5%9F%BA%E6%BA%96%E8%AA%AA%E6%98%8E%E6%96%87%E4%BB%B6v1.4_1101220.docx",
+   "sha256": "92a792703d743a62d823c96db6c94b2d70193b6295e8d6a32da6ddb8359d72aa"
+  },
+  "TWGCB-02-003_Google Chrome政府組態基準說明文件v1.8_1150328.docx": {
+   "url": "https://download.nics.nat.gov.tw/api/v4/file-service/UploadFile/attachfilegcb/TWGCB-02-003_Google%20Chrome%E6%94%BF%E5%BA%9C%E7%B5%84%E6%85%8B%E5%9F%BA%E6%BA%96%E8%AA%AA%E6%98%8E%E6%96%87%E4%BB%B6v1.8_1150328.docx",
+   "sha256": "1970b8a94bdeead116045076c64b94159d08c7216eee66a32d2ac16983ea4947"
+  },
+  "TWGCB-02-006_Microsoft Edge政府組態基準說明文件v1.1_1131213.docx": {
+   "url": "https://download.nics.nat.gov.tw/api/v4/file-service/UploadFile/attachfilegcb/TWGCB-02-006_Microsoft%20Edge%E6%94%BF%E5%BA%9C%E7%B5%84%E6%85%8B%E5%9F%BA%E6%BA%96%E8%AA%AA%E6%98%8E%E6%96%87%E4%BB%B6v1.1_1131213.docx",
+   "sha256": "198fefb8e69a1941301579f6650c198d0243013b5e3757a854cff8eb3a0feec3"
+  },
+  "GCB-Microsoft Windows 11政策範本檔v1.0_1141106.zip": {
+   "url": "https://download.nics.nat.gov.tw/api/v4/file-service/UploadFile/attachfilegcb/GCB-Microsoft%20Windows%2011%E6%94%BF%E7%AD%96%E7%AF%84%E6%9C%AC%E6%AA%94v1.0_1141106.zip",
+   "sha256": "a97aad0b74142f0e997006dcb3bda833e2023bdc3ce0e3eb04850ce9b4699f02"
+  },
+  "GCB-Google Chrome政策範本檔v1.5_1150306.zip": {
+   "url": "https://download.nics.nat.gov.tw/api/v4/file-service/UploadFile/attachfilegcb/GCB-Google%20Chrome%E6%94%BF%E7%AD%96%E7%AF%84%E6%9C%AC%E6%AA%94v1.5_1150306.zip",
+   "sha256": "42219c0a1ad59475a1d9aebfaf133eca09989309765c3c20af6d9c924d982560"
+  },
+  "GCB-Microsoft Edge政策範本檔v1.1_1131213.zip": {
+   "url": "https://download.nics.nat.gov.tw/api/v4/file-service/UploadFile/attachfilegcb/GCB-Microsoft%20Edge%E6%94%BF%E7%AD%96%E7%AF%84%E6%9C%AC%E6%AA%94v1.1_1131213.zip",
+   "sha256": "c950c2d100993c13b77025bf9b02e06e4619e8e0255f5a57bed37fe8e85e14c3"
+  }
+ },
+ "templates": [
+  "GCB-Microsoft Windows 11政策範本檔v1.0_1141106.zip",
+  "GCB-Google Chrome政策範本檔v1.5_1150306.zip",
+  "GCB-Microsoft Edge政策範本檔v1.1_1131213.zip"
+ ],
+ "admx": {
+  "name": "Administrative Templates (.admx) for Windows 11 2025 Update (25H2)",
+  "url": "https://www.microsoft.com/download/details.aspx?id=108394"
+ },
+ "packs": [
+  {
+   "code": "TWGCB-01-010",
+   "name": "Microsoft Windows 11",
+   "category": "作業系統",
+   "product": "windows11",
+   "doc_version": "1.1",
+   "gpo_version": "1.2",
+   "doc": "TWGCB-01-010_Microsoft Windows 11政府組態基準說明文件v1.1_1141105.docx",
+   "gpo": "GCB-Windows11-gposv1.2_1141106.zip"
+  },
+  {
+   "code": "TWGCB-01-005",
+   "name": "Microsoft Windows 10",
+   "category": "作業系統",
+   "product": "windows10",
+   "doc_version": "1.4",
+   "gpo_version": "1.3",
+   "doc": "TWGCB-01-005_Microsoft Windows 10政府組態基準說明文件v1.4_1101220.docx",
+   "gpo": "GCB-Windows10-gposv1.3_1130315.zip"
+  },
+  {
+   "code": "TWGCB-02-003",
+   "name": "Google Chrome",
+   "category": "瀏覽器",
+   "product": "chrome",
+   "doc_version": "1.8",
+   "gpo_version": "1.4",
+   "doc": "TWGCB-02-003_Google Chrome政府組態基準說明文件v1.8_1150328.docx",
+   "gpo": "GCB-GoogleChrome-gposv1.4_1150306.zip",
+   "gpo_subdir": "For_version_145_and_later"
+  },
+  {
+   "code": "TWGCB-02-006",
+   "name": "Microsoft Edge",
+   "category": "瀏覽器",
+   "product": "edge",
+   "doc_version": "1.1",
+   "gpo_version": "1.1",
+   "doc": "TWGCB-02-006_Microsoft Edge政府組態基準說明文件v1.1_1131213.docx",
+   "gpo": "GCB-MicrosoftEdge-gposv1.1_1131213.zip"
+  }
+ ]
+}

@@ -1,0 +1,1370 @@
+{
+ "schema_version": 1,
+ "pack_id": "TWGCB-02-006_v1.1",
+ "baseline": {
+  "code": "TWGCB-02-006",
+  "name": "Microsoft Edge",
+  "category": "瀏覽器",
+  "doc_version": "1.1",
+  "gpo_version": "1.1",
+  "product": "edge",
+  "platform": "windows"
+ },
+ "sources": {
+  "doc": "198fefb8e69a1941301579f6650c198d0243013b5e3757a854cff8eb3a0feec3",
+  "gpo": "bcf8102d30cc3383eb759faf4229f5f965d435abc8f2470303ee7b354b33cda7"
+ },
+ "rules": [
+  {
+   "id": "TWGCB-02-006-0001",
+   "seq": 1,
+   "category": "HTTP驗證",
+   "title": "允許跨來源HTTP驗證提示",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\HTTP驗證\\允許跨來源HTTP驗證提示",
+   "description": "這項原則設定決定網頁上之第三方內容可否開啟HTTP基本驗證對話方塊，以顯示身分驗證提示\n如果啟用這項原則設定，則第三方內容可開啟HTTP基本驗證對話方塊\n如果停用或未設定這項原則設定，則第三方內容無法開啟HTTP基本驗證對話方塊\n建議停用這項原則設定，以防護網路釣魚攻擊",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "AllowCrossOriginAuthPrompt",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0002",
+   "seq": 2,
+   "category": "HTTP驗證",
+   "title": "支援的驗證配置",
+   "expected": "啟用，negotiate",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\HTTP驗證\\支援的驗證配置",
+   "description": "這項原則設定指定Microsoft Edge支援的HTTP驗證機制\n如果啟用這項原則設定，可以使用以下值來設定原則：「basic」、「digest」、「ntlm」及「negotiate」，如果指定多個值，請以半形逗號分隔\n如果未設定這項原則設定，系統將支援以上4種機制",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "AuthSchemes",
+    "op": "eq",
+    "data": "negotiate"
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0003",
+   "seq": 3,
+   "category": "SmartScreen設定",
+   "title": "防止略過[Microsoft Defender SmartScreen]提示網站",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\SmartScreen設定\\防止略過[Microsoft Defender SmartScreen]提示網站",
+   "description": "這項原則設定決定使用者是否可以覆寫有關潛在惡意網站之Microsoft Defender SmartScreen警告\n如果啟用這項原則設定，使用者無法略過Microsoft Defender SmartScreen警告，系統會防止使用者繼續瀏覽該網站\n如果停用或未設定這項原則設定，使用者可以略過Microsoft Defender SmartScreen警告並繼續瀏覽該網站\n注意：這項原則設定僅適用於已加入網域之電腦",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "PreventSmartScreenPromptOverride",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0004",
+   "seq": 4,
+   "category": "SmartScreen設定",
+   "title": "防止略過關於下載項目的Microsoft Defender SmartScreen警告",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\SmartScreen設定\\防止略過關於下載項目的Microsoft Defender SmartScreen警告",
+   "description": "這項原則設定決定使用者是否可覆寫有關下載未經驗證之檔案的Microsoft Defender SmartScreen警告\n如果啟用這項原則設定，使用者無法略過Microsoft Defender SmartScreen警告，且系統會防止使用者繼續下載未經驗證的檔案\n如果停用或未設定這項原則設定，使用者可以略過Microsoft Defender SmartScreen警告並繼續執行下載程序\n注意：這項原則設定僅適用於已加入網域之電腦",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "PreventSmartScreenPromptOverrideForFiles",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0005",
+   "seq": 5,
+   "category": "SmartScreen設定",
+   "title": "強制Microsoft Defender SmartScreen檢查來自受信任來源的下載",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\SmartScreen設定\\強制Microsoft Defender SmartScreen檢查來自受信任來源的下載",
+   "description": "這項原則設定決定Microsoft Defender SmartScreen是否檢查來自受信任來源之下載評價\n如果啟用或未設定這項原則設定，Microsoft Defender SmartScreen會檢查下載評價，不論來源為何\n如果停用這項原則設定，當從受信任來源下載檔案時，Microsoft Defender SmartScreen不會檢查下載評價\n注意：這項原則設定僅適用於已加入網域之電腦",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "SmartScreenForTrustedDownloadsEnabled",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0006",
+   "seq": 6,
+   "category": "SmartScreen設定",
+   "title": "設定Microsoft Defender SmartScreen",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\SmartScreen設定\\設定Microsoft Defender SmartScreen",
+   "description": "這項原則設定決定是否開啟Microsoft Defender SmartScreen\nMicrosoft Defender SmartScreen可提供警告訊息，以協助保護使用者免於潛在網路釣魚詐騙與惡意軟體。預設情況下，系統會開啟Microsoft Defender SmartScreen\n如果啟用這項原則設定，系統會開啟Microsoft Defender SmartScreen，使用者無法關閉\n如果停用這項原則設定，系統會關閉Microsoft Defender SmartScreen，使用者無法開啟\n如果未設定這項原則設定，使用者可以選擇是否要開啟Microsoft Defender SmartScreen\n注意：這項原則設定僅適用於已加入網域之電腦",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "SmartScreenEnabled",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0007",
+   "seq": 7,
+   "category": "SmartScreen設定",
+   "title": "設定Microsoft Defender SmartScreen以封鎖潛在不需要的應用程式",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\SmartScreen設定\\設定Microsoft Defender SmartScreen以封鎖潛在不需要的應用程式",
+   "description": "這項原則設定決定是否要在Microsoft Defender SmartScreen開啟潛在垃圾應用程式之封鎖功能\nMicrosoft Defender SmartScreen的潛在垃圾應用程式封鎖功能會針對廣告軟體、挖礦程式、混入軟體及其他網站託管之低評價應用程式，提供警告訊息以保護使用者\nMicrosoft Defender SmartScreen封鎖潛在垃圾應用程式功能預設為關閉\n如果啟用這項原則設定，系統會開啟Microsoft Defender SmartScreen封鎖潛在垃圾應用程式功能，使用者無法關閉\n如果停用這項原則設定，系統會關閉Microsoft Defender SmartScreen封鎖潛在垃圾應用程式功能，使用者無法開啟\n如果未設定這項原則設定，使用者可以選擇是否使用Microsoft Defender SmartScreen封鎖潛在垃圾應用程式功能\n注意：這項原則設定僅適用於已加入網域之電腦",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "SmartScreenPuaEnabled",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0008",
+   "seq": 8,
+   "category": "內容設定",
+   "title": "控制Web藍牙API的使用",
+   "expected": "啟用，不允許任何網站透過Web藍牙API請求存取藍牙裝置\n或\n啟用，允許網站詢問使用者是否授與附近藍牙裝置的存取權限",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\內容設定\\控制Web藍牙API的使用",
+   "description": "這項原則設定決定網站是否可以存取附近之藍牙裝置\n如果啟用這項原則設定，則可以完全封鎖網站存取藍牙裝置，或在每次想存取藍牙裝置時要求網站詢問使用者，選項如下：\n不允許任何網站透過Web藍牙API請求存取藍牙裝置：不允許網站透過Web藍牙API請求存取藍牙裝置\n允許網站詢問使用者是否授與附近藍牙裝置的存取權限：存取藍牙裝置前，要求網站詢問使用者是否授與附近藍牙裝置的存取權限\n如果未設定這項原則設定，則會使用預設值「允許網站詢問使用者是否授與附近藍牙裝置的存取權限」，使用者可以變更預設值",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "DefaultWebBluetoothGuardSetting",
+    "op": "eq",
+    "data": 3
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0009",
+   "seq": 9,
+   "category": "內容設定",
+   "title": "控制WebUSB API的使用",
+   "expected": "啟用，不允許任何網站透過WebUSB API要求存取USB裝置\n或\n啟用，允許網站要求使用者授與存取已連線USB裝置的權限",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\內容設定\\控制WebUSB API的使用",
+   "description": "這項原則設定決定網站是否可存取連線之USB裝置\n如果啟用這項原則設定，則每次網站想要存取連線之USB裝置時，可以完全封鎖存取或詢問使用者，選項如下：\n不允許任何網站透過WebUSB API要求存取USB裝置：不允許任何網站透過WebUSB API存取USB裝置\n允許網站要求使用者授與存取已連線USB裝置的權限：允許網站要求使用者授與存取已連線USB裝置的權限\n如果未設定這項原則設定，則要求網站詢問使用者是否可以存取連線的USB裝置，使用者之後可以自行變更這項設定",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "DefaultWebUsbGuardSetting",
+    "op": "eq",
+    "data": 3
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0010",
+   "seq": 10,
+   "category": "內容設定",
+   "title": "設定Cookie",
+   "expected": "啟用，保留工作階段期間的Cookie(列在”SaveCookiesOnExit”內的Cookie除外)",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\內容設定\\設定Cookie",
+   "description": "這項原則設定決定是否允許網站設定Cookie\n如果啟用這項原則設定，則可決定網站如何設定Cookie，選項如下：\n不要讓任何網站建立Cookie：不允許任何網站設定Cookie\n保留工作階段期間的Cookie(列在”SaveCookiesOnExit”內的Cookie除外)：允許所有網站在工作階段設定Cookie，工作階段結束時會清除Cookie(列在「SaveCookiesOnExit」政策內的Cookie除外)\n讓所有網站建立Cookie：允許所有網站設定Cookie\n如果未設定這項原則設定，則允許所有網站建立Cookie，使用者之後可以自行變更這項設定\n無法使用這項原則設定設定啟用來自特定網站的Cookie",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "DefaultCookiesSetting",
+    "op": "eq",
+    "data": 4
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0011",
+   "seq": 11,
+   "category": "內容設定",
+   "title": "預設地理位置設定值",
+   "expected": "啟用，不允許任何網站追蹤使用者的實體位置",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\內容設定\\預設地理位置設定值",
+   "description": "這項原則設定決定網站是否可追蹤使用者之地理位置\n如果啟用這項原則設定，則可決定網站對使用者地理位置之追蹤方式，選項如下：\n不允許任何網站追蹤使用者的實體位置：不允許任何網站追蹤使用者的地理位置\n允許網站追蹤使用者的實體位置：允許網站追蹤使用者的地理位置\n每當網站想要追蹤使用者的實體位置時詢問：要求網站詢問使用者可否提供地理位置\n如果未設定這項原則設定，則要求網站詢問使用者可否提供地理位置，使用者之後可以自行變更這項設定",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "DefaultGeolocationSetting",
+    "op": "eq",
+    "data": 2
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0012",
+   "seq": 12,
+   "category": "內容設定",
+   "title": "預設快顯視窗設定",
+   "expected": "啟用，不允許任何網站顯示快顯視窗",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\內容設定\\預設快顯視窗設定",
+   "description": "這項原則設定決定網站是否可顯示快顯視窗\n如果啟用這項原則設定，可選擇之選項如下：\n不允許任何網站顯示快顯視窗：不允許任何網站顯示快顯視窗\n允許所有站台顯示快顯視窗：允許所有網站顯示快顯視窗\n如果未設定這項原則設定，則封鎖所有網站顯示快顯視窗，使用者可變更這項設定",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "DefaultPopupsSetting",
+    "op": "eq",
+    "data": 2
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0013",
+   "seq": 13,
+   "category": "內容設定",
+   "title": "預設通知設定",
+   "expected": "啟用，不允許任何網站顯示桌面通知",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\內容設定\\預設通知設定",
+   "description": "這項原則設定決定網站是否可以顯示桌面通知\n如果啟用這項原則設定，可選擇之選項如下：\n不允許任何網站顯示桌面通知：不允許任何網站顯示桌面通知\n允許網站顯示桌面通知：允許所有網站顯示桌面通知\n每當網站想要顯示桌面通知時均需詢問：要求網站在每次顯示桌面通知前詢問使用者\n 如果未設定這項原則設定，則允許所有網站顯示桌面通知，使用者可變更這項設定",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "DefaultNotificationsSetting",
+    "op": "eq",
+    "data": 2
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0014",
+   "seq": 14,
+   "category": "原生訊息",
+   "title": "允許使用者層級的原生訊息中心主機(無需系統管理員權限即可安裝)",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\原生訊息\\允許使用者層級的原生訊息中心主機(無需系統管理員權限即可安裝)",
+   "description": "這項原則設定決定是否允許使用安裝在使用者層級之原生訊息中心主機(user-level native messaging host)\n如果啟用或未設定這項原則設定，則允許使用安裝在使用者層級之原生傳訊主機\n如果停用這項原則設定，僅允許使用安裝在系統層級之原生傳訊主機",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "NativeMessagingUserLevelHosts",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0015",
+   "seq": 15,
+   "category": "密碼管理員和防護",
+   "title": "啟用儲存密碼的密碼管理員",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\密碼管理員和防護\\啟用儲存密碼的密碼管理員",
+   "description": "這項原則設定決定使用者是否可以使用Microsoft Edge儲存使用者密碼\n如果啟用這項原則設定，使用者可將密碼儲存在Microsoft Edge。下次造訪網站時，Microsoft Edge會自動輸入密碼\n如果停用這項原則設定，使用者無法儲存新密碼，但仍可使用先前儲存之密碼\n如果未設定這項原則設定，則使用者可以儲存密碼並變更設定",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "PasswordManagerEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0016",
+   "seq": 16,
+   "category": "擴充功能",
+   "title": "控制不能安裝哪些擴充程式",
+   "expected": "啟用，*",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\擴充功能\\控制不能安裝哪些擴充程式",
+   "description": "這項原則設定決定使用者是否可安裝擴充功能\n如果已安裝之擴充功能在封鎖清單中，就會遭到停用，且使用者無法啟用，星號「*」代表排除所有擴充功能，除非特別將部分擴充功能列入許可清單中\n停用之擴充功能從封鎖清單移除之後，將會自動重新啟用\n如果未設定這項原則設定，使用者可以在Microsoft Edge中安裝任何擴充功能",
+   "check": {
+    "type": "registry_list",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge\\ExtensionInstallBlocklist",
+    "op": "set_eq",
+    "data": [
+     "*"
+    ]
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0017",
+   "seq": 17,
+   "category": "Microsoft Edge",
+   "title": "允許下載限制",
+   "expected": "啟用，封鎖惡意下載和危險檔案類型\n或\n啟用，封鎖潛在危險或垃圾下載項目和危險檔案類型",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許下載限制",
+   "description": "這項原則設定決定Microsoft Edge完全封鎖之下載類型，且不允許使用者覆寫安全性決策\n如果啟用這項原則設定，使用者可從下列選項決定Microsoft Edge封鎖之下載類型：\n沒有特殊限制：下載項目將根據Microsoft Defender SmartScreen分析結果之一般安全性原則限制\n封鎖所有下載：封鎖所有下載項目\n封鎖惡意下載：封鎖受Microsoft Defender SmartScreen警告為已知惡意下載項目\n封鎖惡意下載和危險檔案類型：封鎖受Microsoft Defender SmartScreen警告為具有潛在危險內容或危險檔案類型副檔名之下載項目\n封鎖潛在危險或垃圾下載項目和危險檔案類型：封鎖受Microsoft Defender SmartScreen警告為具有潛在危險或垃圾下載之下載項目，以及具有危險檔案類型副檔名之下載項目\n如果未設定這項原則設定，下載項目將根據Microsoft Defender SmartScreen分析結果之一般安全性原則限制\n注意：這些限制會套用至網頁下載與「另存連結」功能，但不會套用至儲存或下載目前顯示頁面，也不會套用至列印功能中之「另存新檔為PDF」選項",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "DownloadRestrictions",
+    "op": "eq",
+    "data": 2
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0018",
+   "seq": 18,
+   "category": "Microsoft Edge",
+   "title": "允許使用者從HTTPS警告頁面繼續",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許使用者從HTTPS警告頁面繼續",
+   "description": "這項原則設定決定是否允許使用者從SSL錯誤警告頁面繼續前往網站\n當使用者造訪具有SSL錯誤之網站時，Microsoft Edge會顯示警告頁面\n如果啟用或未設定這項原則設定，使用者可在警告頁面點選「繼續前往」連結，進入具有SSL錯誤之網站\n如果停用這項原則設定，則使用者無法由SSL錯誤警告頁面繼續前往網站",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "SSLErrorOverrideAllowed",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0019",
+   "seq": 19,
+   "category": "Microsoft Edge",
+   "title": "允許使用者透過ClickOnce協定打開檔案",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許使用者透過ClickOnce協定打開檔案",
+   "description": "這項原則設定決定使用者可否透過ClickOnce通訊協定開啟檔案\nClickOnce通訊協定支援使用檔案處理常式允許網站下載檔案並執行\n如果啟用這項原則設定，則使用者可透過ClickOnce通訊協定開啟檔案\n如果停用這項原則設定，則使用者無法透過ClickOnce通訊協定開啟檔案，但檔案會儲存至使用者電腦\nMicrosoft Edge 86版本以前，如果未設定這項原則設定，使用者無法透過ClickOnce通訊協定開啟檔案，但可於「edge://flags」頁面中啟用ClickOnce通訊協定後開啟\nMicrosoft Edge 87版本以後，如果未設定這項原則設定，使用者可透過ClickOnce通訊協定開啟檔案，且可於「edge://flags」頁面中停用ClickOnce通訊協定\n注意：\n這項原則會覆寫「edge://flags」頁面中的ClickOnce設定\n停用ClickOnce通訊協定可能會使ClickOnce應用程式(.application檔案)無法正確啟動",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ClickOnceEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0020",
+   "seq": 20,
+   "category": "Microsoft Edge",
+   "title": "允許使用者透過DirectInvoke協定打開檔案",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許使用者透過DirectInvoke協定打開檔案",
+   "description": "這項原則設定決定使用者可否透過DirectInvoke通訊協定開啟檔案\nDirectInvoke通訊協定支援使用檔案處理常式從網站下載檔案，允許網站指定將請求下載之檔案傳遞給使用者電腦上的檔案處理常式\n如果啟用或未設定這項原則設定，則使用者可透過DirectInvoke通訊協定開啟檔案\n如果停用這項原則設定，則使用者無法透過DirectInvoke通訊協定開啟檔案，但檔案會儲存至使用者電腦\n注意：停用DirectInvoke通訊協定可能會使部分Microsoft Office SharePoint Online功能無法正常運作",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "DirectInvokeEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0021",
+   "seq": 21,
+   "category": "Microsoft Edge",
+   "title": "允許執行音訊沙箱",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許執行音訊沙箱",
+   "description": "這項原則設定決定是否在沙箱中執行音訊處理程序\n如果啟用這項原則設定，音訊處理程序將在沙箱中執行\n如果停用這項原則設定，音訊處理程序將不在沙箱中執行，而是透過WebRTC音訊處理模組在轉譯器處理程序中執行，這會讓使用者暴露於與執行音訊子系統未沙箱化相關之安全性風險\n如果未設定這項原則設定，則Microsoft Edge使用音訊沙箱之預設設定，設定依平台而異",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "AudioSandboxEnabled",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0022",
+   "seq": 22,
+   "category": "Microsoft Edge",
+   "title": "允許匯入已儲存的密碼",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許匯入已儲存的密碼",
+   "description": "這項原則設定決定是否允許使用者從其他瀏覽器匯入密碼至Microsoft Edge\n如果啟用這項原則設定，則使用者於「設定」頁面選擇「匯入瀏覽器資料」時，「已儲存的密碼」選項會被自動選取且無法取消\n如果停用這項原則設定，則儲存於其他瀏覽器之密碼不會在Microsoft Edge初次執行時匯入，且使用者無法手動匯入\n如果未設定這項原則設定，則儲存於其他瀏覽器之密碼將會在Microsoft Edge初次執行時匯入，且使用者在手動匯入時可勾選或取消勾選「已儲存的密碼」選項\n注意：這項原則設定目前管理來自Internet Explorer、Google Chrome及Mozilla Firefox瀏覽器之匯入內容",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ImportSavedPasswords",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0023",
+   "seq": 23,
+   "category": "Microsoft Edge",
+   "title": "允許匯入付款資訊",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許匯入付款資訊",
+   "description": "這項原則設定決定使用者可否將儲存於其他瀏覽器之付款資訊匯入至Microsoft Edge\n如果啟用這項原則設定，則使用者於「設定」頁面選擇「匯入瀏覽器資料」時，「付款資訊」選項會被自動選取且無法取消\n如果停用這項原則設定，則儲存於其他瀏覽器之付款資訊不會在Microsoft Edge初次執行時匯入，且使用者無法手動匯入\n如果未設定這項原則設定，則儲存於其他瀏覽器之付款資訊將會在Microsoft Edge初次執行時匯入，且使用者在手動匯入時可勾選或取消勾選「付款資訊」選項\n注意：這項原則設定目前管理來自Google Chrome之匯入內容",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ImportPaymentInfo",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0024",
+   "seq": 24,
+   "category": "Microsoft Edge",
+   "title": "允許匯入自動填滿表單資料",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許匯入自動填滿表單資料",
+   "description": "這項原則設定決定使用者可否將儲存於其他瀏覽器之自動填滿表單資料匯入至Microsoft Edge\n如果啟用這項原則設定，則使用者於「設定」頁面選擇「匯入瀏覽器資料」時，「個人資訊」選項會被自動選取且無法取消\n如果停用這項原則設定，則儲存於其他瀏覽器之自動填滿表單資料不會在Microsoft Edge初次執行時匯入，且使用者無法手動匯入\n如果未設定這項原則設定，則儲存於其他瀏覽器之自動填滿表單資料將會在Microsoft Edge初次執行時匯入，且使用者在手動匯入時可勾選或取消勾選「個人資訊」選項\n注意：這項原則設定目前管理來自Google Chrome與Mozilla Firefox之匯入內容",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ImportAutofillFormData",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0025",
+   "seq": 25,
+   "category": "Microsoft Edge",
+   "title": "允許匯入首頁設定",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許匯入首頁設定",
+   "description": "這項原則設定決定使用者可否將儲存於其他瀏覽器之首頁設定匯入至Microsoft Edge\n如果啟用這項原則設定，則使用者於「設定」頁面選擇「匯入瀏覽器資料」時，「首頁」選項會被自動選取且無法取消\n如果停用這項原則設定，則儲存於其他瀏覽器之首頁設定不會在Microsoft Edge初次執行時匯入，且使用者無法手動匯入\n如果未設定這項原則設定，則儲存於其他瀏覽器之首頁設定將會在Microsoft Edge初次執行時匯入，且使用者在手動匯入時可勾選或取消勾選「首頁」選項\n注意：這項原則設定目前管理來自Internet Explorer之匯入內容",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ImportHomepage",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0026",
+   "seq": 26,
+   "category": "Microsoft Edge",
+   "title": "允許匯入搜尋引擎設定",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許匯入搜尋引擎設定",
+   "description": "這項原則設定決定使用者可否將儲存於其他瀏覽器之搜尋引擎設定匯入至Microsoft Edge\n如果啟用這項原則設定，則使用者於「設定」頁面選擇「匯入瀏覽器資料」時，「搜尋引擎」選項會被自動選取且無法取消\n如果停用這項原則設定，則儲存於其他瀏覽器之搜尋引擎設定不會在Microsoft Edge初次執行時匯入，且使用者無法手動匯入\n如果未設定這項原則設定，則儲存於其他瀏覽器之搜尋引擎設定將會在Microsoft Edge初次執行時匯入，且使用者在手動匯入時可勾選或取消勾選「搜尋引擎」選項\n注意：這項原則設定目前管理來自Internet Explorer之匯入內容",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ImportSearchEngine",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0027",
+   "seq": 27,
+   "category": "Microsoft Edge",
+   "title": "允許匯入瀏覽器設定",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許匯入瀏覽器設定",
+   "description": "這項原則設定決定使用者可否將儲存於其他瀏覽器之瀏覽器設定匯入至Microsoft Edge\n如果啟用這項原則設定，則使用者於「設定」頁面選擇「匯入瀏覽器資料」時，「設定」選項會被自動選取且無法取消\n如果停用這項原則設定，則儲存於其他瀏覽器之瀏覽器設定不會在Microsoft Edge初次執行時匯入，且使用者無法手動匯入\n如果未設定這項原則設定，則儲存於其他瀏覽器之瀏覽器設定將會在Microsoft Edge初次執行時匯入，且使用者在手動匯入時可勾選或取消勾選「設定」選項\n注意：這項原則設定目前管理來自Google Chrome之匯入內容",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ImportBrowserSettings",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0028",
+   "seq": 28,
+   "category": "Microsoft Edge",
+   "title": "允許網站自動播放媒體",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許網站自動播放媒體",
+   "description": "這項原則設定決定網站之媒體自動播放設定\n 如果啟用這項原則設定，則媒體自動播放設定為「允許」，允許所有網站自動播放媒體，使用者無法覆寫這項原則設定\n在Microsoft Edge 91版本以前，如果停用這項原則設定，媒體自動播放設定為「封鎖」，任何網站均無法自動播放媒體；在Microsoft Edge 92版本以後，如果停用這項原則設定，媒體自動播放設定為「限制」，允許具有高媒體參與度與使用WebRTC串流之網頁自動播放媒體。使用者無法覆寫這項原則設定\n 如果未設定這項原則設定，採用目前之媒體自動播放設定，並允許使用者變更設定\n注意：必須先關閉索引標籤後再重新開啟，這項原則設定設定才會生效",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "AutoplayAllowed",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0029",
+   "seq": 29,
+   "category": "Microsoft Edge",
+   "title": "允許網站查詢可用的付款方式",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許網站查詢可用的付款方式",
+   "description": "這項原則設定決定網站是否能檢查使用者儲存之付款方式\n如果停用這項原則設定，系統會向PaymentRequest.canMakePayment或PaymentRequest.hasEnrolledInstrument API告知沒有任何付款方式可用\n如果啟用或未設定這項原則設定，則網站能檢查使用者是否有儲存之付款方式",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "PaymentMethodQueryEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0031",
+   "seq": 30,
+   "category": "Microsoft Edge",
+   "title": "在Microsoft Edge關閉後繼續執行背景應用程式",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\在Microsoft Edge關閉後繼續執行背景應用程式",
+   "description": "這項原則設定決定Microsoft Edge處理程序是否在登入作業系統時啟動，並且在最後一個瀏覽器視窗關閉時繼續執行，讓背景應用程式與目前之瀏覽工作階段保持運作狀態(包含任何工作階段Cookie在內)。系統匣中會顯示背景處理程序圖示，使用者可以隨時選擇關閉\n如果啟用這項原則設定，系統會啟用背景模式，且使用者無法在瀏覽器設定中控制這項行為\n如果停用這項原則設定，系統會停用背景模式，且使用者無法在瀏覽器設定中控制這項行為\n如果未設定這項原則設定，起初會停用背景模式，而使用者可以在瀏覽器設定中控制這項行為",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "BackgroundModeEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0032",
+   "seq": 31,
+   "category": "Microsoft Edge",
+   "title": "在外部通訊協定對話方塊中顯示「一律開啟」核取方塊",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\在外部通訊協定對話方塊中顯示「一律開啟」核取方塊",
+   "description": "這項原則設定控制是否在外部通訊協定啟動確認提示中顯示「一律允許此網站開啟此類型連結」核取方塊\n如果啟用這項原則設定，當顯示外部通訊協定提示時，使用者可以選取「一律允許」核取方塊，以略過此網站上該協定未來產生之所有確認提示\n如果停用這項原則設定，則不會顯示「一律允許」核取方塊，每當呼叫外部通訊協定時，系統都會提示使用者進行確認\n在Microsoft Edge 82版本以前，如果未設定這項原則設定，則不會顯示「一律允許」核取方塊，每次呼叫外部通訊協定時，系統都會提示使用者進行確認\n在Microsoft Edge 83版本，如果未設定這項原則設定，是否顯示「一律允許」核取方塊由「edge://flags」頁面中的「啟用記憶通訊協定啟動提示喜好設定」標誌控制\n在Microsoft Edge 84版本以後，如果未設定這項原則設定，當顯示外部通訊協定提示時，使用者可以選取「一律允許」核取方塊，以略過此網站上該協定未來產生的所有確認提示\n注意：這項原則設定僅適用於https連結",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ExternalProtocolDialogShowAlwaysOpenCheckbox",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0033",
+   "seq": 32,
+   "category": "Microsoft Edge",
+   "title": "在所有網站中啟用網站隔離",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\在所有網站中啟用網站隔離",
+   "description": "這項原則設定決定使用者是否可在所有網站中啟用網站隔離，啟用網站隔離代表將會以獨立程序載入每個網站，以提昇安全性\n如果啟用這項原則設定，則使用者無法選擇停用網站隔離\n如果停用或未設定這項原則設定，使用者可以選擇停用網站隔離(例如：透過「edge://flags」頁面中的「停用網站隔離」項目)\n注意：\n停用或未設定這項原則設定不會關閉網站隔離功能\n可以使用「為特定來源啟用網站隔離」原則設定進行更細微之設定",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "SitePerProcess",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0034",
+   "seq": 33,
+   "category": "Microsoft Edge",
+   "title": "在首次執行時，自動匯入其他瀏覽器的資料和設定",
+   "expected": "啟用，已停用自動匯入，並略過首次執行體驗的匯入部分",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\在首次執行時，自動匯入其他瀏覽器的資料和設定",
+   "description": "這項原則設定決定是否在Microsoft Edge首次執行時，自動匯入其他瀏覽器之資料與設定\n如果啟用這項原則設定，則Microsoft Edge首次執行時，來自指定瀏覽器所有支援之資料類型與設定，都將以靜默方式自動匯入。在「初次執行體驗」期間，也會跳過「匯入」階段，可選擇之選項如下：\n已停用自動匯入，並略過首次執行體驗的匯入部分：系統跳過「初次執行體驗」的「匯入」階段，Microsoft Edge不會自動匯入任何瀏覽器資料與設定\n從Google Chrome自動匯入所有支援的資料類型和設定：從Google Chrome匯入以下資料類型：\n[我的最愛]或書籤\n已儲存的密碼\n個人資訊\n付款資訊\n瀏覽歷程記錄\n設定\n已開啟索引標籤\n擴充功能\nCookie\n從Internet Explorer自動匯入所有支援的資料類型和設定：從Internet Explorer匯入以下資料類型：\n[我的最愛]或書籤\n已儲存的密碼\n搜尋引擎\n瀏覽歷程記錄\n首頁\n從Mozilla Firefox自動匯入所有支援的資料類型和設定(從Microsoft Edge 83版本以後出現)：從Mozilla Firefox匯入以下資料類型：\n[我的最愛]或書籤\n已儲存的密碼\n個人資訊\n瀏覽歷程記錄\n從Safari自動匯入所有支援的資料類型和設定：在macOS Mojave與更新版本中，因為Mac使用的磁碟存取方式所致，Safari瀏覽器之使用者資料不會被匯入到Microsoft Edge\n從預設的瀏覽器自動匯入所有支援的資料類型和設定：匯入使用者電腦預設瀏覽器的資料類型與設定\n注意：\n來自Microsoft Edge Legacy的資料，將在第一次執行時，以靜默方式無條件自動匯入，不受這項原則設定結果影響\n如果使用者電腦中指定為這項原則設定之值的瀏覽器不存在，Microsoft Edge將直接跳過匯入，而不會出現任何通知",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "AutoImportAtFirstRun",
+    "op": "eq",
+    "data": 4
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0035",
+   "seq": 34,
+   "category": "Microsoft Edge",
+   "title": "含有干擾廣告網站的廣告設定",
+   "expected": "啟用，封鎖含有干擾廣告的網站上的廣告。(預設值)",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\含有干擾廣告網站的廣告設定",
+   "description": "這項原則設定控制是否在含有侵入式廣告之網站上封鎖廣告\n如果啟用這項原則設定，可選擇的選項如下：\n允許所有網站上的廣告：允許所有網站上的廣告\n封鎖含有干擾廣告的網站上的廣告。(預設值)：在含有侵入式廣告的網站上封鎖廣告\n如果停用或未設定這項原則設定，則會在含有侵入式廣告的網站上封鎖廣告",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "AdsSettingForIntrusiveAdsSites",
+    "op": "eq",
+    "data": 2
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0036",
+   "seq": 35,
+   "category": "Microsoft Edge",
+   "title": "找不到網頁時，推薦類似的頁面",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\找不到網頁時，推薦類似的頁面",
+   "description": "這項原則設定決定是否允許Microsoft Edge發送Web服務之連線，以產生URL與連線問題之搜尋建議(如DNS錯誤)\n如果啟用這項原則設定，則允許Microsoft Edge使用Web服務產生URL與網路錯誤之搜尋建議\n如果停用這項原則設定，則不會呼叫Web服務，且會顯示標準錯誤頁面\n如果未設定這項原則設定，則Microsoft Edge會遵循在「edge://settings/privacy」服務下「找不到網站時，建議類似的網站」之使用者喜好設定",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "AlternateErrorPagesEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0037",
+   "seq": 36,
+   "category": "Microsoft Edge",
+   "title": "使用內建DNS用戶端",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\使用內建DNS用戶端",
+   "description": "這項原則設定決定是否使用Microsoft Edge瀏覽器內建DNS用戶端\n如果啟用這項原則設定，則會使用內建DNS用戶端\n如果停用這項原則設定，則只有在使用「控制DNS-over-HTTPS模式」原則之情況下，才會使用內建DNS用戶端\n如果未設定這項原則設定，當私人DNS與VPN都沒有啟用時，在macOS與Android平台上的Microsoft Edge會啟用內建DNS用戶端\n注意：這項原則設定不會影響已使用之 DNS伺服器，例如，如果作業系統被設定成使用企業DNS伺服器，則內建之DNS用戶端將使用相同伺服器。當「控制DNS-over-HTTPS模式」原則被設定使用，這項原則設定會無法控制是否使用內建DNS用戶端。",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "BuiltInDnsClientEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0038",
+   "seq": 37,
+   "category": "Microsoft Edge",
+   "title": "依WebRTC管理本地IP位址的曝光度",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\依WebRTC管理本地IP位址的曝光度",
+   "description": "這項原則設定決定WebRTC是否公開其本地IP位址之來源(Url)或主機名稱模式(例如「* contoso.com *」)\n如果啟用這項原則設定並設定起始清單(Url)或主機名稱模式，且「edge://flags」頁面中「enable-webrtc-hide-local-ips-with-mdns」功能設為啟用，WebRTC會揭露符合清單中模式案例之本地IP位址\n如果停用或未設定這項原則設定，且「edge://flags」頁面中「enable-webrtc-hide-local-ips-with-mdns」功能設為啟用，則WebRTC不會揭露本地IP位址，本地IP位址會透過mDNS主機名稱隱藏\n注意：\n如果「edge://flags」頁面中「enable-webrtc-hide-local-ips-with-mdns」功能設為停用，WebRTC會揭露本地IP位址\n這項原則設定會削弱對本地IP位址之防護",
+   "check": {
+    "type": "registry_list",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge\\WebRtcLocalIpsAllowedUrls",
+    "op": "set_eq",
+    "data": [],
+    "missing": "pass"
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0039",
+   "seq": 38,
+   "category": "Microsoft Edge",
+   "title": "封鎖使用者的網頁瀏覽活動追蹤",
+   "expected": "啟用，平衡(封鎖有害的追蹤器，以及使用者未曾瀏覽網站的追蹤器;內容和廣告的個人化程度較低)\n或\n啟用，嚴格(封鎖有害的追蹤器以及所有網站的大部分追蹤器;內容和廣告的個人化程度最低。網站的部分內容可能無法運作)",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\封鎖使用者的網頁瀏覽活動追蹤",
+   "description": "這項原則設定決定是否封鎖網站追蹤使用者之網頁瀏覽活動\n如果啟用這項原則設定，可選擇的選項如下：\n平衡(封鎖有害的追蹤器，以及使用者未曾瀏覽網站的追蹤器;內容和廣告的個人化程度較低)：封鎖有害的追蹤器與使用者未曾瀏覽網站的追蹤器，內容與廣告的個人化程度較低\n基本(封鎖有害的追蹤器，內容和廣告將會個人化)：封鎖有害的追蹤器，內容與廣告將會個人化\n關閉(沒有追蹤防止)：沒有追蹤防止\n嚴格(封鎖有害的追蹤器以及所有網站的大部分追蹤器;內容和廣告的個人化程度最低。網站的部分內容可能無法運作)：封鎖有害的追蹤器與所有網站的大部分追蹤器，內容與廣告的個人化程度最低。網站的部分內容可能無法運作\n如果停用或未設定這項原則設定，則使用者可以自行設定追蹤防護等級",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "TrackingPrevention",
+    "op": "eq",
+    "data": 2
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0040",
+   "seq": 39,
+   "category": "Microsoft Edge",
+   "title": "封鎖第三方Cookie",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\封鎖第三方Cookie",
+   "description": "這項原則設定決定是否禁止不屬於瀏覽器網址列中網域之網頁項目設定Cookie\n如果啟用這項原則設定，不屬於瀏覽器網址列中網域之網頁項目將無法設定Cookie\n如果停用這項原則設定，不屬於瀏覽器網址列中網域之網頁項目可以設定Cookie\n如果未設定這項原則設定，系統會啟用第三方Cookie，但使用者可以變更這項設定",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "BlockThirdPartyCookies",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0042",
+   "seq": 40,
+   "category": "Microsoft Edge",
+   "title": "限制WebRTC暴露本地IP位址",
+   "expected": "啟用，允許公用介面透過http預設路由。這不會公開本地IP位址",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\限制WebRTC暴露本地IP位址",
+   "description": "這項原則設定決定是否允許WebRTC公開電腦本機IP位址\n如果啟用這項原則設定，可選擇的選項如下：\n允許http預設路由的公用及私人介面。這會公開本地IP位址：WebRTC會公開本機IP位址\n允許公用介面透過http預設路由。這不會公開本地IP位址：WebRTC不會公開本機IP位址\n允許所有介面。此操作會公開本地IP位址：WebRTC會公開本機IP位址\n除非Proxy伺服器支援UDP，否則使用TCP。這不會公開本地IP位址：WebRTC不會公開本機IP位址\n如果停用這項原則設定，WebRTC公開本機IP位址",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "WebRtcLocalhostIpHandling",
+    "op": "eq",
+    "data": "default_public_interface_only"
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0043",
+   "seq": 41,
+   "category": "Microsoft Edge",
+   "title": "停用儲存瀏覽器歷程記錄",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\停用儲存瀏覽器歷程記錄",
+   "description": "這項原則設定決定是否停用儲存瀏覽器歷程記錄\n如果啟用這項原則設定，則不會儲存瀏覽歷程記錄，同時也會停用同步索引標籤\n如果停用或未設定這項原則設定，則會儲存瀏覽歷程記錄",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "SavingBrowserHistoryDisabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0044",
+   "seq": 42,
+   "category": "Microsoft Edge",
+   "title": "啟用[自動填滿]位址",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\啟用[自動填滿]位址",
+   "description": "這項原則設定決定是否啟用「自動填寫」功能，並在網頁表單使用先前儲存之資訊，讓使用者自動完成地址資訊\n如果啟用或未設定這項原則設定，使用者可在使用者介面(UI)控制「自動填寫」功能\n如果停用這項原則設定，系統永遠不會建議或填入地址詳細資訊，也不會儲存使用者可能會在瀏覽網站時送出之其他地址資訊\n注意：如果停用這項原則設定，也將停止所有網頁表單活動，除了付款與密碼表單之外，不會進一步儲存表單內容，且Microsoft Edge不會建議或自動填寫任何先前之項目",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "AutofillAddressEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0045",
+   "seq": 43,
+   "category": "Microsoft Edge",
+   "title": "啟用Microsoft Edge中的元件更新",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\啟用Microsoft Edge中的元件更新",
+   "description": "這項原則設定決定是否啟用Microsoft Edge中的元件更新\n如果啟用或未設定這項原則設定，Microsoft Edge會啟用元件更新\n如果停用這項原則設定，則會停用Microsoft Edge對所有元件之更新，開發人員將無法及時提供重要之安全性修正程式，故不建議停用\n注意：有些元件不受這項原則設定所限，例如：不包含可執行程式碼、不會大幅改變瀏覽器行為或對安全性至關重要之任何元件。即使停用這項原則設定，仍會套用被視為「對安全性至關重要」之更新",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ComponentUpdatesEnabled",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0046",
+   "seq": 44,
+   "category": "Microsoft Edge",
+   "title": "啟用全域範圍的HTTP驗證快取",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\啟用全域範圍的HTTP驗證快取",
+   "description": "這項原則設定決定HTTP伺服器驗證憑證設定是否使用單一全域快取\n如果啟用這項原則設定，在一個網站的內容中輸入之HTTP驗證憑證將會自動用於其他網站之內容\n如果停用或未設定這項原則設定，瀏覽器將會使用跨網站驗證之預設行為，而自版本80開始，將依據頂層網站設定HTTP伺服器驗證憑證之範圍。因此，如果兩個網站使用相同驗證網域的資源，則需要在兩個網站的內容中分別提供憑證。將會跨網站重複使用已快取之Proxy憑證\n注意：啟用這項原則設定會使網站開放給某些類型之跨網站攻擊，並透過將項目新增到HTTP驗證快取(使用內嵌在URL中的憑證)，讓使用者在沒有Cookie之情況下也能跨網站追蹤",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "GloballyScopeHTTPAuthCacheEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0047",
+   "seq": 45,
+   "category": "Microsoft Edge",
+   "title": "啟用使用暫時設定檔",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\啟用使用暫時設定檔",
+   "description": "這項原則設定決定是否允許使用者將設定檔切換到暫時模式\n工作階段開始時會建立暫時設定檔，工作階段結束後會刪除暫時設定檔，而且暫時設定檔會與使用者之原始設定檔相關聯\n在暫時模式中，設定檔資料只會在使用者工作階段期間儲存在磁碟上。關閉瀏覽器之後，將不會儲存瀏覽器歷程記錄功能、擴充功能與其資料、Cookie等Web資料與Web資料庫。這無法防止使用者以手動方式將任何資料下載到磁碟，也無法防止使用者儲存或列印頁面。如果使用者已啟用同步處理，則所有資料都會保留在其同步帳戶中，就像一般設定檔一樣。除非明確停用這項原則設定，否則使用者也可以在暫時模式下使用InPrivate瀏覽\n如果啟用這項原則設定，設定檔將以暫時模式執行，這能讓使用者在自己的裝置上工作，而無需將瀏覽資料儲存到裝置上\n如果停用或未設定這項原則設定，則使用者在登入瀏覽器時，會取得其一般設定檔",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ForceEphemeralProfiles",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0048",
+   "seq": 46,
+   "category": "Microsoft Edge",
+   "title": "啟用來賓模式",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\啟用來賓模式",
+   "description": "這項原則設定決定是否允許使用訪客設定檔\n在訪客設定檔中，瀏覽器不會從現有之設定檔匯入瀏覽資料，而且會在所有訪客設定檔關閉時刪除所有瀏覽資料\n如果啟用或未設定這項原則設定，使用者可使用訪客設定檔瀏覽\n如果停用這項原則設定，則不允許使用者使用訪客設定檔瀏覽",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "BrowserGuestModeEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0049",
+   "seq": 47,
+   "category": "Microsoft Edge",
+   "title": "啟用命令列旗標的安全性警告",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\啟用命令列旗標的安全性警告",
+   "description": "這項原則設定決定是否啟用命令列旗標之安全性警告\n如果啟用或未設定這項原則設定，當使用這些命令列旗標啟動Microsoft Edge時會顯示安全性警告\n如果停用這項原則設定，當使用具有潛在危險的命令列旗標啟動Microsoft Edge時，系統不會顯示安全性警告\n例如「--disable-gpu-sandbox」旗標會產生警告訊息：「您正在使用不支援的命令列旗標：--disable-gpu-sandbox。這會造成穩定性與安全性風險」\n注意：這項原則設定僅適用於已加入網域之電腦",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "CommandLineFlagSecurityWarningsEnabled",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0050",
+   "seq": 48,
+   "category": "Microsoft Edge",
+   "title": "啟用「自動填寫」的付款條件",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\啟用「自動填寫」的付款條件",
+   "description": "這項原則設定決定是否啟用Microsoft Edge之「自動填寫」功能，並讓使用者使用先前儲存之網頁表單資訊，自動填寫信用卡或轉帳卡等付款條件資訊\n如果啟用或未設定這項原則設定，使用者可控制付款條件之「自動填寫」功能\n如果停用這項原則設定，則系統不會自動填寫付款條件資訊，也不會儲存使用者在瀏覽網站時提交之任何付款條件資訊",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "AutofillCreditCardEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0053",
+   "seq": 49,
+   "category": "Microsoft Edge",
+   "title": "將瀏覽歷程記錄、我的最愛和集錦、使用量及其他瀏覽資料傳送給Microsoft以允許個人化廣告、Microsoft Edge、搜尋、新聞和其他Microsoft服務",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\將瀏覽歷程記錄、我的最愛和集錦、使用量及其他瀏覽資料傳送給Microsoft以允許個人化廣告、Microsoft Edge、搜尋、新聞和其他Microsoft服務",
+   "description": "這項原則設定決定是否允許Microsoft蒐集使用者之瀏覽歷程記錄、我的最愛與集錦、使用量及其他瀏覽資料，讓Microsoft用於個人化廣告、搜尋、新聞、Microsoft Edge及其他Microsoft服務\n如果啟用或未設定這項原則設定，則套用使用者之喜好設定，且使用者可變更設定\n如果停用這項原則設定，則使用者無法變更這項原則設定",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "PersonalizationReportingEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0054",
+   "seq": 50,
+   "category": "Microsoft Edge",
+   "title": "從[身分識別]飛出視窗功能表或[設定]頁面啟用設定檔建立",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\從[身分識別]飛出視窗功能表或[設定]頁面啟用設定檔建立",
+   "description": "這項原則設定決定使用者可否建立新設定檔\n如果啟用或未設定這項原則設定，Microsoft Edge可讓使用者使用「身分識別」飛出視窗功能表或「設定」頁面上的「新增設定檔」建立新設定檔\n如果停用這項原則設定，則使用者無法從「身分識別」飛出視窗功能表或「設定」頁面建立新設定檔",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "BrowserAddProfileEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0055",
+   "seq": 51,
+   "category": "Microsoft Edge",
+   "title": "設定[不要追蹤]",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\設定[不要追蹤]",
+   "description": "這項原則設定決定使用者是否可以傳送「不要追蹤」之註記到要求追蹤資訊之網站\n「不要追蹤」之註記讓瀏覽的網站知道使用者不想要追蹤瀏覽活動。預設情況下，Microsoft Edge不傳送「不要追蹤」要求，但使用者可以選擇開啟並傳送註記\n如果啟用這項原則設定，系統一律傳送「不要追蹤」之註記到要求追蹤資訊的網站\n如果停用這項原則設定，系統一律不會傳送「不要追蹤」之註記到要求追蹤資訊的網站\n如果未設定這項原則設定，使用者可以選擇是否要傳送「不要追蹤」之註記到要求追蹤資訊的網站",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ConfigureDoNotTrack",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0056",
+   "seq": 52,
+   "category": "Microsoft Edge",
+   "title": "設定InPrivate模式可用性",
+   "expected": "啟用，停用的InPrivate模式",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\設定InPrivate模式可用性",
+   "description": "這項原則設定決定使用者是否可以在Microsoft Edge中以InPrivate模式開啟頁面\n如果啟用這項原則設定，可選擇之選項如下：\nInPrivate模式可使用：使用者可在InPrivate模式中開啟頁面\n停用的InPrivate模式：防止使用者使用InPrivate模式開啟頁面\n強制InPrivate模式：強制使用者永遠使用InPrivate模式開啟頁面\n如果未設定這項原則設定，則使用者可在InPrivate模式中開啟頁面",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "InPrivateModeAvailability",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0057",
+   "seq": 53,
+   "category": "Microsoft Edge",
+   "title": "設定共用體驗",
+   "expected": "啟用，不允許使用共用體驗",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\設定共用體驗",
+   "description": "這項原則設定決定使用者是否可使用「共用體驗」功能\n如果啟用這項原則設定，可選擇之選項如下：\n不允許使用共用體驗：使用者將無法存取共用體驗，原本存在於工具列上的「共用」按鈕，也會被隱藏\n允許使用共用體驗：使用者可從Microsoft Edge中的「設定」與「更多」功能表存取共用體驗，以便與系統上的其他應用程式共用",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ConfigureShare",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0058",
+   "seq": 54,
+   "category": "Microsoft Edge",
+   "title": "設定會略過HSTS原則檢查的名稱清單",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\設定會略過HSTS原則檢查的名稱清單",
+   "description": "這項原則設定指定可略過HSTS原則檢查之網站清單\n這項原則設定只允許單一標籤主機名稱，且僅適用於靜態HSTS預先載入的項目(例如「app」、「new」、「search」、「play」)。這項原則設定不會禁止網站送出HSTS回應標頭動態要求HSTS升級行為\n指定之主機名稱必須是正式格式，任何IDN必須轉換成標籤格式，而且所有的ASCII字母都必須是小寫。這項原則只適用於指定之單一標籤主機名稱，而不是那些名稱的子網域\n如果啟用這項原則設定，則可設定指定網站略過HSTS原則檢查\n如果停用這項原則設定，則任何網站皆不可略過HSTS原則檢查",
+   "check": {
+    "type": "registry_list",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge\\HSTSPolicyBypassList",
+    "op": "set_eq",
+    "data": [],
+    "missing": "pass"
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0059",
+   "seq": 55,
+   "category": "Microsoft Edge",
+   "title": "透過Microsoft同步服務停用資料同步處理",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\透過Microsoft同步服務停用資料同步處理",
+   "description": "這項原則設定決定是否允許使用者停用資料同步處理功能。這項原則設定也可以防止同步處理同意提示之出現\n如果啟用這項原則設定，則使用者無法使用資料同步處理功能\n如果停用或未設定這項原則設定，則使用者可選擇開啟或關閉同步功能\n注意：這項原則設定只會停用雲端同步處理，而不會對「啟用Microsoft Edge設定檔資料的漫遊副本」原則造成影響",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "SyncDisabled",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0060",
+   "seq": 56,
+   "category": "Microsoft Edge",
+   "title": "透過網頁服務啟用瀏覽錯誤解析度",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\透過網頁服務啟用瀏覽錯誤解析度",
+   "description": "這項原則設定決定是否允許系統發出無資料連線至Web服務，以探查網路連線狀況，例如旅館與機場Wi-Fi\n如果啟用這項原則設定，則系統會發出無資料連線至Web服務探查網路連線狀況，進行網路連線能力測試\n如果停用這項原則設定，則Microsoft Edge使用原生API嘗試解決網路連線狀態與瀏覽問題\n如果未設定這項原則設定，Microsoft Edge遵循在「edge://settings/privacy」服務下「使用網頁服務協助您解決瀏覽錯誤」之使用者喜好設定\n注意：除了在Windows 8以上版本作業系統，Microsoft Edge一律使用原生API解決連線問題",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ResolveNavigationErrorsUseWebService",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0061",
+   "seq": 57,
+   "category": "Microsoft Edge",
+   "title": "瀏覽器登入設定",
+   "expected": "啟用，停用瀏覽器登入",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\瀏覽器登入設定",
+   "description": "這項原則設定決定使用者是否可以使用帳戶登入Microsoft Edge，並使用與帳戶相關之服務，例如同步處理與單一登入\n如果啟用這項原則設定，可選擇之選項如下：\n停用瀏覽器登入：不允許使用者登入帳號。如果選擇此選項，請確認同步停用「設定使用者是否一律擁有使用其公司或學校帳戶自動登入的預設設定檔」原則，因為「設定使用者是否一律擁有使用其公司或學校帳戶自動登入的預設設定檔」原則會禁止建立自動登入瀏覽器設定檔。如果兩項原則都已設定，Microsoft Edge將會使用「停用瀏覽器登入」原則，如同將「設定使用者是否一律擁有使用其公司或學校帳戶自動登入的預設設定檔」原則設為「停用」\n啟用瀏覽器登入：使用者可登入瀏覽器，登入瀏覽器並不代表預設使用同步處理功能\n強制使用者登入使用瀏覽器：強制使用者須登入設定檔才能使用瀏覽器。預設情況下，設定此選項允許使用者選擇是否要同步處理到自己的帳戶，除非「透過Microsoft同步服務停用資料同步處理」原則已設為停用。設定此選項將停用「啟用來賓模式」原則\n如果未設定這項原則設定，則使用者可以決定是否要啟用瀏覽器登入選項，並照自己意願使用\n注意：如果要控制同步處理功能，請設定「透過Microsoft同步服務停用資料同步處理」原則",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "BrowserSignin",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0062",
+   "seq": 58,
+   "category": "HTTP驗證",
+   "title": "允許HTTP的Basic驗證",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\HTTP驗證\\允許HTTP的Basic驗證",
+   "description": "這項原則設定決定是否允許HTTP的Basic驗證\n如果啟用或未設定這項原則設定，將允許透過不安全的HTTP接收Basic驗證挑戰\n如果停用這項原則設定，會封鎖來自基本驗證配置之不安全HTTP要求，只允許安全的HTTPS\n如果已設定支援的驗證配置原則，且不包含基本原則，則此項原則設定不會產生任何影響",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "BasicAuthOverHttpEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0063",
+   "seq": 59,
+   "category": "Microsoft Edge",
+   "title": "指定SharedArrayBuffers是否可以在非跨原始來源隔離內容中使用",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\指定SharedArrayBuffers是否可以在非跨原始來源隔離內容中使用",
+   "description": "這項原則設定決定是否可以在非跨原始來源隔離内容中使用SharedArrayBuffers\nSharedArrayBuffer是二進位資料緩衝區，可用於共享記憶體，SharedArrayBuffers在數個熱門CPU中存在記憶體存取漏洞\n如果啟用這項原則設定，則會允許網站使用SharedArrayBuffers，而不會受到限制\n如果停用或未設定這項原則設定，則僅允許網站在跨來源隔離時，才能使用SharedArrayBuffers\n基於Web相容性原因，使用來自Microsoft Edge 91以上版本之SharedArrayBuffers時，Microsoft Edge將要求使用跨原始來源隔離",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "SharedArrayBufferUnrestrictedAccessAllowed",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0064",
+   "seq": 60,
+   "category": "私人網路要求設定",
+   "title": "指定是否允許網站以不安全的方式對任何網路端點提出要求",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\私人網路要求設定\\指定是否允許網站以不安全的方式對任何網路端點提出要求",
+   "description": "這項原則設定決定是否允許網站對更多私人網路端點提出要求\n如果啟用這項原則設定，會停用所有來源的所有私人網路存取檢查。這可能會讓攻擊者對私人網路伺服器執行跨網站請求偽造(CSRF)攻擊\n如果停用或未設定這項原則設定，對更多私人網路端點的要求預設行為將視使用者對BlockInsecurePrivateNetworkRequests的個人設定、PrivateNetworkAccessSendPreflights及PrivateNetworkAccessRespectPreflightResults功能旗標而定。這些旗標可以透過命令列設定\n在以下情況中，網路端點比另一個端點更私人：\n其IP位址為localhost，另一個則不是\n其IP位址為私人位址，另一個則為公用位址\n啟用這項原則設定後，將允許網站向任何網路端點提交請求，但是須接受其他跨原始來源檢查",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "InsecurePrivateNetworkRequestsAllowed",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0065",
+   "seq": 61,
+   "category": "Microsoft Edge",
+   "title": "允許在Internet Explorer模式中重新載入未設定的網站",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許在Internet Explorer模式中重新載入未設定的網站",
+   "description": "這項原則設定決定是否允許使用者在Microsoft Edge中瀏覽時，若該網站需要Internet Explorer相容性，則使用者可以在Internet Explorer模式中重新載入未設定於「企業模式網站」清單之網站\n如果啟用這項原則設定，將允許使用者在Internet Explorer模式中重新載入未設定之網站，這項原則設定將優先於允許Internet Explorer模式測試原則，且將停用該原則\n如果停用這項原則設定，將禁止使用者在Internet Explorer模式中重新載入未設定之網站",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "InternetExplorerIntegrationReloadInIEModeAllowed",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0066",
+   "seq": 62,
+   "category": "Microsoft Edge",
+   "title": "自動開啟在Internet Explorer模式中從網路下載的MHT或MHTML檔案",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\自動開啟在Internet Explorer模式中從網路下載的MHT或MHTML檔案",
+   "description": "這項原則設定決定是否要在Internet Explorer模式中自動開啟從Web下載的MHT或MHTML檔案\n如果啟用這項原則設定，則可在Microsoft Edge與Internet Explorer模式中自動開啟從Web下載的MHT或MHTML檔案\n如果停用或未設定這項原則設定，從網路下載的MHT或 MHTML檔案將不會在Internet Explorer模式中自動開啟",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "InternetExplorerIntegrationZoneIdentifierMhtFileAllowed",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0067",
+   "seq": 63,
+   "category": "Microsoft Edge",
+   "title": "啟用瀏覽器傳統擴充點封鎖",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\啟用瀏覽器傳統擴充點封鎖",
+   "description": "這項原則設定決定是否啟用瀏覽器傳統擴充點封鎖，以封鎖來自傳統協力廠商應用程式之程式碼導入\n若啟用或未設定這項原則設定，將封鎖瀏覽器處理程序之傳統擴充點\n若停用這項原則設定，則不封鎖瀏覽器處理程序之傳統擴充點，惡意程式碼將可能載入至Microsoft Edge瀏覽器處理程序\n僅當必須在Microsoft Edge瀏覽器處理程序中執行存在相容性問題之協力廠商軟體時，才停用這項原則設定",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "BrowserLegacyExtensionPointsBlockingEnabled",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0068",
+   "seq": 64,
+   "category": "Microsoft Edge",
+   "title": "顯示工具列中[在Internet Explorer模式中重新載入]按鈕",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\顯示工具列中[在Internet Explorer模式中重新載入]按鈕",
+   "description": "這項原則設定決定是否在工具列中顯示「在Internet Explorer模式中重新載入」按鈕\n使用者可以透過「edge://settings/appearance」隱藏工作列中的按鈕\n在啟用「允許在Internet Explorer模式中重新載入未設定的網站」原則或使用者已選擇啟用「允許網站在Internet Explorer模式中重新載入」時，此按鈕才會顯示在工具列上\n如果啟用這項原則設定，「在Internet Explorer模式中重新載入」按鈕會釘選到工具列\n如果停用或未設定這項原則設定，「在Internet Explorer模式中重新載入」按鈕將不會顯示在工具列",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "InternetExplorerModeToolbarButtonEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0069",
+   "seq": 65,
+   "category": "Edge網站拼字錯誤保護(Edge Website Typo Protection)設定",
+   "title": "設定Edge網站拼字錯誤保護",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\Edge網站拼字錯誤保護(Edge Website Typo Protection)設定\\設定Edge網站拼字錯誤保護(Edge Website Typo Protection)",
+   "description": "這項原則設定決定是否啟用網站拼字錯誤保護功能\n網站拼字錯誤保護功能可防範誤植域名之錯誤。誤植域名會利用合法知名網站之常見拼字或排列錯誤的網址，以劫持這些網站的流量\n如果啟用這項原則設定，若發生拼字或輸入一般網域名稱有錯誤之情況，Microsoft Edge就會發出警告\n如果停用這項原則設定，系統會停用網站拼字錯誤保護功能\n如果未設定這項原則設定，則會啟用網站拼字錯誤保護功能，但使用者可以選擇是否要使用該功能\n網站拼字錯誤保護預設為啟用",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "TyposquattingCheckerEnabled",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0070",
+   "seq": 66,
+   "category": "Microsoft Edge",
+   "title": "允許遠端偵錯",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許遠端偵錯",
+   "description": "這項原則設定決定是否允許使用者進行遠端偵錯\n如果啟用或未設定這項原則設定，使用者可以透過指定「--remote-debug-port」與「--remote-debugging-pipe」命令列參數來使用遠端偵錯\n如果停用這項原則設定，使用者將無法使用遠端偵錯",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "RemoteDebuggingAllowed",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0071",
+   "seq": 67,
+   "category": "內容設定",
+   "title": "預設自動下載設定",
+   "expected": "啟用，不允許任何網站執行自動下載",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\內容設定\\預設自動下載設定",
+   "description": "這項原則設定決定網站是否可以連續執行多個下載，而無需使用者互動\n如果未設定這項原則設定，則可以在所有網站中執行多個自動下載，且使用者可以變更這項設定\n如果啟用這項原則設定，可選擇之選項如下:\nAllowAutomaticDownloads(1)=允許所有網站執行自動下載\nBlockAutomaticDownloads(2)=不允許任何網站執行自動下載",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "DefaultAutomaticDownloadsSetting",
+    "op": "eq",
+    "data": 2
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0072",
+   "seq": 68,
+   "category": "Microsoft Edge",
+   "title": "允許在每次啟動Microsoft Edge時，從其他瀏覽器匯入資料",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\允許在每次啟動Microsoft Edge時，從其他瀏覽器匯入資料",
+   "description": "這項原則設定決定是否允許在每次啟動Microsoft Edge時，從其他瀏覽器匯入資料\n如果啟用這項原則設定，使用者會在每次啟動Microsoft Edge時將看到從其它瀏覽器匯入瀏覽資料之提示\n如果停用這項原則設定，使用者在每次啟動Microsoft Edge時皆不會看到從其它瀏覽器匯入瀏覽資料之提示\n如果未設定這項原則設定，使用者可以從Microsoft Edge提示或從「設定」頁面啟用此項功能\n注意：TWGCB-02-006-0034「在首次執行時，自動匯入其他瀏覽器的資料和設定(AutoImportAtFirstRun)」與此項原則設定類似。如果在設定裝置時只想要從其他瀏覽器匯入支援的資料一次，則應使用這項原則設定",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "ImportOnEachLaunch",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0073",
+   "seq": 69,
+   "category": "Microsoft Edge",
+   "title": "設定在進入或結束Internet Explorer模式時，是否要傳送表單資料和HTTP標頭",
+   "expected": "啟用，不要傳送表單資料或標頭",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\設定在進入或結束Internet Explorer模式時，是否要傳送表單資料和HTTP標頭",
+   "description": "從Microsoft Edge 96版本開始，在Internet Explorer模式與Microsoft Edge之間切換瀏覽時將包含表單資料\n如果啟用這項原則設定，可以指定Microsoft Edge進入或退出Internet Explorer模式時，應傳送哪些資料類型\n如果停用或未設定這項原則設定，Microsoft Edge在變更模式時將傳送表單資料和其他標頭\n如果啟用這項原則設定，可選擇之選項如下:\nIncludeNone(0)=不要傳送表單資料或標頭\nIncludeFormDataOnly(1)=僅傳送表單資料\nIncludeHeadersOnly(2)=僅傳送其他標頭\nIncludeFormDataAndHeaders(3)=傳送表單資料和其他標頭",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "InternetExplorerIntegrationComplexNavDataTypes",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0074",
+   "seq": 70,
+   "category": "Microsoft Edge",
+   "title": "增強Microsoft Edge中的安全性狀態",
+   "expected": "啟用，平衡模式",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\增強Microsoft Edge中的安全性狀態",
+   "description": "這項原則設定決定是否增強Microsoft Edge中的安全性狀態\n如果將這項原則設定為「標準模式」，將會關閉增強模式，且Microsoft Edge將回復為其標準安全性模式\n如果將這項原則設定為「平衡模式」，安全性狀態將處於平衡模式\n如果將這項原則設定為「嚴格模式」，安全性狀態將處於嚴格模式\n如果將這項原則設定為「(已淘汰的)基本模式」，安全性狀態將處於基本模式\n注意：啟用「增強Microsoft Edge中的安全性狀態」時，不支援在32位元系統上使用WebAssembly(WASM)之網站。如果需要存取使用WASM之網站，請依實務需求進行例外管理\n從Microsoft Edge 113版本開始，「基本模式」已被淘汰，並被視為與「平衡模式」相同，且無法在Microsoft Edge 116版本中運作",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "EnhanceSecurityMode",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0075",
+   "seq": 71,
+   "category": "Microsoft Edge",
+   "title": "已啟用應用程式內支援",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\已啟用應用程式內支援",
+   "description": "Microsoft Edge會使用應用程式內支援功能(預設為啟用)，讓使用者直接從瀏覽器連上支援代理人。此外，根據預設，使用者無法停用(關閉)應用程式內支援功能\n如果啟用或未設定這項原則設定，使用者可以使用應用程式內支援\n如果停用這項原則設定，則使用者無法使用應用程式內支援",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "InAppSupportEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0076",
+   "seq": 72,
+   "category": "效能",
+   "title": "啟用啟動加速",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\效能\\啟用啟動加速",
+   "description": "這項原則設定決定是否允許Microsoft Edge程序在作業系統登入時啟動，並且在最後一個瀏覽器視窗關閉之後在背景中重新啟動\n如果Microsoft Edge是在背景模式中執行，最後一個視窗關閉時，瀏覽器可能不會關閉，且瀏覽器不會在視窗關閉時於背景中重新啟動\n如果啟用這項原則設定，將啟用啟動加速\n如果停用這項原則設定，將停用啟動加速\n如果未設定這項原則設定，啟動加速一開始會停用或啟用。使用者可以在「edge://settings/system」中設定其行為",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "StartupBoostEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0077",
+   "seq": 73,
+   "category": "擴充功能",
+   "title": "封鎖已安裝的外部擴充功能",
+   "expected": "啟用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\擴充功能\\封鎖已安裝的外部擴充功能",
+   "description": "這項原則設定控制外部擴充功能之安裝\n如果啟用這項原則設定，系統將禁止安裝外部擴充功能\n如果停用或未設定這項原則設定，系統將允許安裝外部擴充功能",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "BlockExternalExtensions",
+    "op": "eq",
+    "data": 1
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0078",
+   "seq": 74,
+   "category": "Microsoft Edge",
+   "title": "每次結束時清除IE和IE模式的歷程記錄",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\每次結束時清除IE和IE模式的歷程記錄",
+   "description": "這項原則設定控制每次結束Microsoft Edge時，是否從Internet Explorer和Internet Explorer模式中删除瀏覽歷程記錄\n使用者可以在「設定」「隱私權、搜尋與服務」「清除Internet Explorer的瀏覽資料」選項中進行設定\n如果啟用這項原則設定，瀏覽器結束時，將清除Internet Explorer瀏覽歷程記錄\n如果停用或未設定這項原則設定，瀏覽器結束時將不會清除Internet Explorer瀏覽歷程記錄",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "InternetExplorerModeClearDataOnExitEnabled",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  },
+  {
+   "id": "TWGCB-02-006-0079",
+   "seq": 75,
+   "category": "Microsoft Edge",
+   "title": "請等候Internet Explorer模式索引標籤完全解除載入，然後再結束瀏覽器工作階段",
+   "expected": "停用",
+   "setting_path": "電腦設定\\系統管理範本\\Microsoft Edge\\請等候Internet Explorer模式索引標籤完全解除載入，然後再結束瀏覽器工作階段",
+   "description": "這項原則設定決定是否讓Microsoft Edge繼續執行，直到所有Internet Explorer索引標籤都完全解除載入為止。這允許Internet Explorer像是ActiveX控制項之外掛程式，即使在瀏覽器關閉後，也能執行額外的關鍵工作，惟可能會造成穩定性與效能問題，而且如果網頁或外掛程式防止Internet Explorer解除載入，則Microsoft Edge程式在背景中可能保持使用中，但不會顯示任何視窗\n如果啟用這項原則設定，Microsoft Edge將一律等候Internet Explorer模式索引標籤完全解除載入，再結束瀏覽器工作階段\n如果停用或未設定這項原則設定，Microsoft Edge不會一直等待Internet Explorer模式索引標籤完全解除載入，才結束瀏覽器工作階段",
+   "check": {
+    "type": "registry",
+    "hive": "HKLM",
+    "key": "Software\\Policies\\Microsoft\\Edge",
+    "value": "InternetExplorerIntegrationAlwaysWaitForUnload",
+    "op": "eq",
+    "data": 0
+   },
+   "basis": "gpo"
+  }
+ ]
+}
