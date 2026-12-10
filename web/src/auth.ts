@@ -53,7 +53,7 @@ export async function verifyAccessJwt(token: string, domain: string, aud: string
 }
 
 export function superAdmins(env: Env): string[] {
-  return env.SUPER_ADMINS.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  return (env.SUPER_ADMINS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 }
 
 export async function currentUser(req: Request, env: Env): Promise<User | null> {

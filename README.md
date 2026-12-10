@@ -88,9 +88,8 @@ npx wrangler d1 migrations apply twgcb-db --local
 npm run dev                # .dev.vars 設 DEV_USER、SUPER_ADMINS、REPORT_KEY_SECRET 可略過 Access 登入
 ```
 
-上線設定：建立 D1 `twgcb-db` 並填入 `wrangler.jsonc` 的 `database_id`；`wrangler secret put REPORT_KEY_SECRET`；
-在 Cloudflare Zero Trust 為 `twgcb.dotwebsite.cc/manage` 建立 Access 應用程式，把 team 網域與 AUD 填入 `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`；
-`SUPER_ADMINS` 填系統管理者信箱（逗號分隔）。
+上線：Cloudflare Workers Builds 連結本專案（根目錄 `web`、建置指令 `npm run rules`），推到 main 即部署。
+D1 `twgcb-db` 與 Access 應用程式（`twgcb.dotwebsite.cc/manage`）已建立；`REPORT_KEY_SECRET`、`SUPER_ADMINS` 以 Worker secret 設定。
 
 ## 開發
 
