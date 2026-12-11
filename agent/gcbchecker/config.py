@@ -1,4 +1,4 @@
-"""讀取與 EXE 放在一起的 config.json（由網站下載時產生，內含單位回報金鑰）。"""
+"""讀取與 EXE 放在一起的 config.json（網站下載時產生，只記錄檢查範圍）。"""
 
 from __future__ import annotations
 
@@ -7,15 +7,9 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from gcbchecker.upload import DEFAULT_SERVER
-
 
 @dataclass
 class Config:
-    server: str = DEFAULT_SERVER
-    unit_key: str = ""
-    unit_name: str = ""
-    upload: bool = True
     packs: list[str] = field(default_factory=list)
 
 
@@ -40,9 +34,5 @@ def load_config(path: Path | None = None) -> Config:
         return Config()
     data = json.loads(path.read_text(encoding="utf-8-sig"))
     return Config(
-        server=str(data.get("server") or DEFAULT_SERVER),
-        unit_key=str(data.get("unit_key") or ""),
-        unit_name=str(data.get("unit_name") or ""),
-        upload=bool(data.get("upload", True)),
         packs=[str(c) for c in data.get("packs") or [] if isinstance(c, str)],
     )

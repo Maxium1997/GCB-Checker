@@ -132,7 +132,7 @@ export async function loadResults(env: Env, scanId: string): Promise<StoredResul
   return row ? (JSON.parse(row.results) as StoredResult[]) : [];
 }
 
-/** 每日排程：刪除超過保存期限的檢測紀錄，以及已無紀錄且久未回報的電腦。 */
+/** 每日排程：刪除超過保存期限的檢測紀錄，以及已無紀錄且久未更新的電腦。 */
 export async function purgeExpired(env: Env, now = new Date()): Promise<number> {
   const days = Number(env.RETENTION_DAYS) || 30;
   const cutoff = new Date(now.getTime() - days * 86400_000).toISOString();

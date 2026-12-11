@@ -1,12 +1,12 @@
 import { SELF, env } from "cloudflare:test";
-import { makeUnitKey } from "../src/keys";
+import { ReportError, parseReport, storeReport } from "../src/reports";
 import { PACKS } from "../src/catalog";
 
 export const BASE = "https://twgcb.example";
 
 export async function createUnit(id = "unit-a", name = "測試單位") {
   await env.DB.prepare("INSERT INTO units (id, name, created_at) VALUES (?, ?, ?)").bind(id, name, new Date().toISOString()).run();
-  return makeUnitKey(env.REPORT_KEY_SECRET, id, 1);
+  return id;
 }
 
 export function payload(opts: { code?: string; scannedAt?: string; hostname?: string; guid?: string; fails?: number } = {}) {
@@ -34,12 +34,15 @@ export function payload(opts: { code?: string; scannedAt?: string; hostname?: st
   };
 }
 
-export function post(key: string, body: unknown) {
-  return SELF.fetch(`${BASE}/api/v1/reports`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
+/** 匯入一份報告（與單位頁上傳 .json 相同的處理），回傳仿 API 的狀態碼。 */
+export async function post(unitId: string, body: unknown): Promise<Response> {
+  try {
+    const saved = await storeReport(env, unitId, parseReport(body));
+    return Response.json({ id: saved.id, duplicate: saved.duplicate }, { status: saved.duplicate ? 200 : 201 });
+  } catch (e) {
+    if (e instanceof ReportError) return Response.json({ error: e.message }, { status: 400 });
+    throw e;
+  }
 }
 
 export function get(path: string, user = "admin@example.com") {

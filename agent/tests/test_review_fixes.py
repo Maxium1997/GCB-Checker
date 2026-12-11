@@ -1,11 +1,7 @@
-"""外部審查指出的問題：中文欄名、回報失敗、版本判斷、檔名與 CSV 安全。"""
-
-import io
-import urllib.request
+"""外部審查指出的問題：中文欄名、版本判斷、檔名與 CSV 安全。"""
 
 import pytest
 
-from gcbchecker import upload as upload_mod
 from gcbchecker.collectors import AuditSource, CollectError, DictRegistry
 from gcbchecker.report import csv_cell, safe_name
 from gcbchecker.system import browser_version, detect_products
@@ -22,24 +18,6 @@ def test_audit_csv_localized_header_reads_by_position():
 def test_audit_csv_unreadable_is_error():
     with pytest.raises(CollectError):
         AuditSource.from_text("a,b\nx,y\n")
-
-
-def test_upload_rejects_http():
-    res = upload_mod.upload({}, "http://example.test", "k")
-    assert not res.ok and "https" in res.message
-
-
-def test_upload_non_json_response_is_failure(monkeypatch):
-    class Resp(io.BytesIO):
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *a):
-            return False
-
-    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: Resp(b"<html>proxy</html>"))
-    res = upload_mod.upload({}, "https://example.test", "k")
-    assert not res.ok
 
 
 def test_safe_name():

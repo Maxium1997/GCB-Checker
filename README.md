@@ -1,7 +1,7 @@
 # GCB-Checker
 
 依國家資通安全研究院公布的政府組態基準（TWGCB）檢測 Windows 電腦與瀏覽器設定。
-不需登入即可離線使用；可連網且有單位回報金鑰時，結果會回報到 https://twgcb.dotwebsite.cc 。
+完全單機執行，不連網、不回報，只在本機產生報告。
 
 | 基準 | 說明文件 | GPO | 規則數 |
 |---|---|---|---|
@@ -17,7 +17,7 @@
 3. 程式自動判斷本機適用的基準（Windows 10／11、已安裝的 Chrome、Edge），在 `reports` 資料夾產生：
    - `Report_TWGCB-01-010 Microsoft Windows 11_電腦名稱.html`：可直接開啟檢視，含全部檢查規則數量、符合、不符合、異常數量
    - 同名 `.csv`：可用 Excel 開啟
-   - 同名 `.json`：上傳用
+   - 同名 `.json`：交給單位管理者在網站單位頁匯入
 
 檢測結果：
 
@@ -31,16 +31,15 @@
 常用參數：
 
 ```
-GCBChecker.exe --offline              只產生離線報告，不回報
 GCBChecker.exe --pack TWGCB-02-003    只檢測指定基準
 GCBChecker.exe --out D:\gcb           指定報告資料夾
 GCBChecker.exe --rules D:\rules       使用其他規則資料夾
 ```
 
-連線回報設定放在 EXE 旁的 `config.json`（由網站下載時產生）：
+分項下載的版本在 EXE 旁附 `config.json`，只記錄檢查範圍：
 
 ```json
-{ "server": "https://twgcb.dotwebsite.cc", "unit_key": "單位回報金鑰", "unit_name": "單位名稱" }
+{ "packs": ["TWGCB-02-003"] }
 ```
 
 ## 規則包怎麼來
@@ -70,15 +69,13 @@ Cloudflare Worker（TypeScript＋Hono），部署為 `twgcbtool`、網址 https:
 | 路徑 | 內容 | 登入 |
 |---|---|---|
 | `/` | 首頁、支援的基準與規則數 | 免 |
-| `/download` | 公開版檢測程式（不回報） | 免 |
+| `/download` | 檢測程式（純單機） | 免 |
 | `/docs` | 文件中心：資安院說明文件、部署資源、終止支援（連到資安院原檔，附 SHA256） | 免 |
-| `POST /api/v1/reports` | 檢測程式回報，`Authorization: Bearer <單位回報金鑰>` | 金鑰 |
-| `/manage/...` | 單位、電腦、檢測結果、比較、CSV 匯出、成員、換發金鑰、單位版檢測程式下載 | Cloudflare Access |
+| `/manage/...` | 單位、電腦、匯入檢測報告、檢測結果、比較、CSV 匯出、成員 | Cloudflare Access |
 
 - 資料庫 D1 `twgcb-db`（`web/migrations`），檢測紀錄保存 30 天，每日 02:00（台北）自動清除。
-- 檢測程式來源：main 建置成功後，GitHub Actions 發布到 Release `agent-latest`，網站每小時同步到 R2（`/manage/agent` 可立即同步，也可網頁上傳）。下載單位版時在 ZIP 內加入含單位回報金鑰的 `config.json`。
-- 無法連網的電腦：把 `reports` 內的 `.json` 在單位頁上傳匯入。
-- 回報金鑰為 `HMAC(REPORT_KEY_SECRET, 單位代號.版本)`，不存資料庫；換發金鑰即讓舊版失效。
+- 檢測程式來源：main 建置成功後，GitHub Actions 發布到 Release `agent-latest`，網站每小時同步到 R2（`/manage/agent` 可立即同步，也可網頁上傳），同步時核對 GitHub 記錄的 SHA-256。
+- 檢測結果的唯一來源：單位管理者把 `reports` 內的 `.json` 在單位頁匯入。
 - 文件中心清單在 `web/src/data/documents.json`；規則名稱由 `npm run rules` 從 `rules/packs` 產生。
 
 ```
@@ -86,11 +83,11 @@ cd web
 npm ci
 npm test                   # Workers 執行環境內的整合測試（D1、R2 皆為本機模擬）
 npx wrangler d1 migrations apply twgcb-db --local
-npm run dev                # .dev.vars 設 DEV_USER、SUPER_ADMINS、REPORT_KEY_SECRET 可略過 Access 登入
+npm run dev                # .dev.vars 設 DEV_USER、SUPER_ADMINS 可略過 Access 登入
 ```
 
 上線：Cloudflare Workers Builds 連結本專案（根目錄 `web`、建置指令 `npm run rules`），推到 main 即部署。
-D1 `twgcb-db` 與 Access 應用程式（`twgcb.dotwebsite.cc/manage`）已建立；`REPORT_KEY_SECRET`、`SUPER_ADMINS` 以 Worker secret 設定。
+D1 `twgcb-db` 與 Access 應用程式（`twgcb.dotwebsite.cc/manage`）已建立；`SUPER_ADMINS` 以 Worker secret 設定。
 
 ## 開發
 
@@ -104,7 +101,7 @@ GitHub Actions 會在 Windows 上跑測試、建置 EXE、實際執行一次檢�
 
 ```
 agent/        代理程式（Python）
-  gcbchecker/   collectors（登錄檔、secedit、auditpol）、engine、report、upload、cli
+  gcbchecker/   collectors（登錄檔、secedit、auditpol）、engine、report、cli
 rules/
   packs/        規則包
   tools/        規則產生工具

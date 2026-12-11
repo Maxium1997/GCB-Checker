@@ -24,7 +24,7 @@ export function homePage(agentReady: boolean) {
 <div class="grid">
 <a class="card" href="/download"><h3>下載檢測程式</h3><p>Windows 11／10、Chrome、Edge</p></a>
 <a class="card" href="/docs"><h3>文件中心</h3><p>資安院正式文件與部署資源</p></a>
-<a class="card" href="/manage"><h3>單位管理</h3><p>檢測結果、比較、回報金鑰</p></a>
+<a class="card" href="/manage"><h3>單位管理</h3><p>匯入檢測結果、比較</p></a>
 </div>
 <h2>檢測項目</h2>
 <table class="two">
@@ -60,19 +60,19 @@ ${agentReady ? html`<h2>使用方式</h2>
 <div class="step"><b>2</b><h3>允許執行</h3><p>出現「Windows 已保護您的電腦」時，按「其他資訊」→「仍要執行」，再確認系統管理員權限。</p></div>
 <div class="step"><b>3</b><h3>查看報告</h3><p>程式會偵測 Windows 版本與瀏覽器並開始檢測，報告存在桌面 <span class="mono">GCBChecker\\reports</span> 資料夾。</p></div>
 </div>
-<h2>報告與回報</h2>
+<h2>報告</h2>
 <ul class="plain">
 <li>每個檢測項目產生一份 <span class="mono">Report_TWGCB編號 名稱_電腦名稱</span> 的 <span class="mono">.html</span> 與 <span class="mono">.csv</span>。</li>
 <li>不適用的項目會說明原因並略過，例如未安裝 Chrome 或為 Windows Server。</li>
-<li>從單位管理頁下載的版本內含單位回報金鑰，連網時自動回報到本網站；公開版只產生報告。</li>
-<li>無法連網的電腦，可把 <span class="mono">reports</span> 內的 <span class="mono">.json</span> 帶到可連網的電腦，在單位頁上傳。</li>
+<li>檢測程式完全在本機執行，不連網、不回報。</li>
+<li>要集中管理時，把 <span class="mono">reports</span> 內的 <span class="mono">.json</span> 交給單位管理者在單位頁匯入。</li>
 </ul>
 <h2>其他執行方式</h2>
 <details class="grp" open><summary><b>PowerShell 指令</b>不需下載任何檔案</summary>
 <div class="cmdrow"><code class="mono cmd" id="cmd">irm ${origin}/run.ps1 | iex</code><button type="button" class="btn small ghost" id="copy">複製</button></div>
 <p class="mute small">在「開始」按右鍵開啟 PowerShell 或終端機後貼上。只檢查單一項目時，在網址後加 <span class="mono">?scope=os</span>、<span class="mono">?scope=chrome</span> 或 <span class="mono">?scope=edge</span>。</p>
 </details>
-<details class="grp"><summary><b>zip 檔</b>單位版或無法使用 PowerShell 時</summary>
+<details class="grp"><summary><b>zip 檔</b>無法使用 PowerShell 時</summary>
 <ol class="steps">
 <li>解壓縮前，在 zip 檔按右鍵選「內容」，勾選「解除封鎖」後按確定。</li>
 <li>解壓縮後，在 <span class="mono">GCBChecker.exe</span> 按右鍵選「以系統管理員身分執行」。</li>
@@ -83,7 +83,6 @@ ${agentReady ? html`<h2>使用方式</h2>
 <h2>指令參數</h2>
 <table>
 <tr><th>參數</th><th>用途</th></tr>
-<tr><td class="mono">--offline</td><td>不回報，只產生報告</td></tr>
 <tr><td class="mono">--pack TWGCB-01-010</td><td>只檢測指定基準（可重複）</td></tr>
 <tr><td class="mono">--out 資料夾</td><td>報告輸出位置</td></tr>
 <tr><td class="mono">--all</td><td>不詢問，檢查全部適用項目</td></tr>

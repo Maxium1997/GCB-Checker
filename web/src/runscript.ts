@@ -1,6 +1,6 @@
 import { SCOPES, type Scope } from "./catalog";
 
-/** 對外網址；正式環境一律用 https（回報金鑰與下載都不能走明文）。 */
+/** 對外網址；正式環境一律用 https（下載不能走明文）。 */
 export function publicOrigin(requestUrl: string): string {
   const u = new URL(requestUrl);
   return u.hostname === "localhost" || u.hostname === "127.0.0.1" ? u.origin : `https://${u.host}`;

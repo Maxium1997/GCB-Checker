@@ -1,4 +1,4 @@
-"""命令列進入點：偵測本機、執行適用的規則包、產出報告並（可連網時）回報。"""
+"""命令列進入點：偵測本機、執行適用的規則包、產出報告。完全單機執行，不連網。"""
 
 from __future__ import annotations
 
@@ -10,10 +10,9 @@ from pathlib import Path
 from gcbchecker import __version__
 from gcbchecker.config import app_dir, bundled_dir, load_config
 from gcbchecker.engine import Engine, Sources
-from gcbchecker.report import to_payload, write_reports
+from gcbchecker.report import write_reports
 from gcbchecker.rules import RulePackError, load_packs
 from gcbchecker.system import host_info, is_admin, is_windows
-from gcbchecker.upload import check_server, upload
 
 
 def find_rules_dir(explicit: Path | None) -> Path:
@@ -97,9 +96,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--rules", type=Path, help="規則包資料夾（預設為程式旁的 rules 資料夾）")
     ap.add_argument("--out", type=Path, help="報告輸出資料夾（預設為程式旁的 reports 資料夾）")
     ap.add_argument("--pack", action="append", help="只執行指定的 TWGCB 編號，可重複指定")
-    ap.add_argument("--offline", action="store_true", help="不回報伺服器，只產生離線報告")
-    ap.add_argument("--server", help="回報伺服器網址")
-    ap.add_argument("--key", help="單位回報金鑰（測試用；一般請用下載時附的 config.json）")
+    ap.add_argument("--offline", action="store_true", help=argparse.SUPPRESS)  # 舊版參數，保留相容；本程式一律離線
     ap.add_argument("--all", action="store_true", help="不詢問，直接檢查所有適用項目")
     ap.add_argument("--force", action="store_true", help="與 --pack 併用：不判斷環境，強制執行指定規則包")
     ap.add_argument("--no-pause", action="store_true", help="結束時不等待按鍵")
@@ -126,12 +123,6 @@ def run(args) -> int:
         print("注意：未以系統管理員身分執行，帳戶原則、使用者權限與稽核原則會記為「異常」。")
 
     cfg = load_config()
-    server = args.server or cfg.server
-    unit_key = args.key or cfg.unit_key
-    online = not args.offline and cfg.upload and bool(unit_key)
-    if online and check_server(server):
-        print(f"{check_server(server)}，改為離線模式。")
-        online = False
 
     registry = WindowsRegistry()
     host = host_info(registry)
@@ -160,9 +151,6 @@ def run(args) -> int:
     out_dir = args.out or app_dir() / "reports"
     sources = Sources(registry=registry, secedit=export_secedit, auditpol=export_auditpol)
     scanned_at = datetime.now()
-    exit_code = 0
-    pending = []
-    # 先產生全部報告再回報，回報失敗不會影響其他規則包的報告。
     for pack in packs:
         b = pack.baseline
         engine = Engine(sources, product_version=product_version(host, b.product))
@@ -174,24 +162,8 @@ def run(args) -> int:
               + (f"｜人工確認 {s['manual']}" if s["manual"] else "")
               + (f"｜不適用 {s['na']}" if s["na"] else ""))
         print(f"  報告：{paths['html']}")
-        pending.append(result)
-    if online:
-        print()
-        for result in pending:
-            b = result.pack.baseline
-            try:
-                res = upload(to_payload(result, host, scanned_at), server, unit_key)
-                ok, message = res.ok, res.message
-            except Exception as exc:  # 任何意外都不能中斷後續回報
-                ok, message = False, f"回報失敗：{exc}"
-            print(f"回報 {b.code}：{message}")
-            if not ok:
-                exit_code = 4
-        if exit_code:
-            print("部分結果未回報，可將 reports 資料夾內的 .json 檔交給管理者匯入。")
-    if not online:
-        print("\n未回報伺服器（離線模式）。可將 reports 資料夾內的 .json 檔交給管理者匯入。")
-    return exit_code
+    print(f"\n報告已存在 {out_dir}。")
+    return 0
 
 
 def setup_console(streams=None) -> None:

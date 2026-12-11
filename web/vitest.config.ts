@@ -10,7 +10,6 @@ export default defineConfig(async () => {
         miniflare: {
           bindings: {
             TEST_MIGRATIONS: migrations,
-            REPORT_KEY_SECRET: "test-secret",
             DEV_USER: "admin@example.com",
             SUPER_ADMINS: "admin@example.com",
           },

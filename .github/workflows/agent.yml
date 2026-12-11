@@ -39,7 +39,7 @@ jobs:
       - name: Smoke test on a real Windows machine
         shell: pwsh
         run: |
-          .\dist\GCBChecker.exe --offline --no-pause --force --pack TWGCB-01-010 --pack TWGCB-02-006 --out smoke
+          .\dist\GCBChecker.exe --no-pause --force --pack TWGCB-01-010 --pack TWGCB-02-006 --out smoke
           if ($LASTEXITCODE -ne 0) { throw "GCBChecker exit $LASTEXITCODE" }
           foreach ($f in Get-ChildItem smoke\*.json) {
             $r = Get-Content $f -Raw -Encoding utf8 | ConvertFrom-Json
