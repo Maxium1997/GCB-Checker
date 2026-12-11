@@ -167,21 +167,17 @@ ${changed.map((c) => html`<tr><td class="num mute">${c.seq || ""}</td><td class=
 
 export function agentPage(info: AgentInfo | null, notice: string | null) {
   return html`<p class="small"><a href="/manage">單位管理</a></p>
-<h1>上架檢測程式</h1>
+<h1>檢測程式</h1>
 ${notice ? html`<div class="notice">${notice}</div>` : ""}
 ${info
-  ? html`<table><tr><th>來源</th><th>大小</th><th>更新時間</th><th>SHA256</th></tr>
-<tr><td>${info.source === "github" ? "GitHub" : html`網頁上傳${info.by ? html` <span class="mute small">${info.by}</span>` : ""}`}</td><td>${(info.size / 1048576).toFixed(1)} MB</td><td>${fmtTime(info.uploaded)}</td><td class="mono">${info.sha256 || "—"}</td></tr></table>`
+  ? html`<table class="stack"><tr class="h"><th>檔案</th><th>SHA-256</th></tr>
+<tr><td>GCBChecker.exe</td><td class="mono small">${info.exeSha256 || "—"}</td></tr>
+<tr><td>GCBChecker.zip（${(info.size / 1048576).toFixed(1)} MB）</td><td class="mono small">${info.sha256 || "—"}</td></tr></table>
+<p class="mute small">更新時間：${fmtTime(info.uploaded)}</p>`
   : html`<p class="mute">尚未上架。</p>`}
-<h2>從 GitHub 更新</h2>
-<div class="row">
-<span class="mute small"><a href="https://github.com/${GITHUB_REPO}/releases/tag/${RELEASE_TAG}" rel="noopener" target="_blank">${GITHUB_REPO} · ${RELEASE_TAG}</a>，每小時自動同步</span>
-<form class="inline" method="post" action="/manage/agent/sync"><button class="btn small">立即同步</button></form>
-</div>
-<h2>網頁上傳</h2>
-<form method="post" action="/manage/agent" enctype="multipart/form-data" class="row">
-<input type="file" name="file" accept=".zip" required>
-<button class="btn small">上傳 GCBChecker.zip</button></form>`;
+<h2>從 GitHub 同步</h2>
+<p class="mute small">檢測程式只從 GitHub 上架：main 通過安全掃描與測試後建置，發布到 <a href="https://github.com/${GITHUB_REPO}/releases/tag/${RELEASE_TAG}" rel="noopener" target="_blank">${GITHUB_REPO} · ${RELEASE_TAG}</a>，網站每小時同步並核對 SHA-256。</p>
+<form class="inline" method="post" action="/manage/agent/sync"><button class="btn small">立即同步</button></form>`;
 }
 
 export interface UploadRow { name: string; ok: boolean; message: string; host?: string; pack?: string; scanId?: string }

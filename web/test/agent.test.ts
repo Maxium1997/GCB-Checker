@@ -19,13 +19,34 @@ describe("從 GitHub 同步檢測程式", () => {
     });
     expect(await syncAgentFromGitHub(env)).toMatchObject({ status: "updated" });
     const info = await agentInfo(env);
-    expect(info).toMatchObject({ source: "github", sha256: sha, size: 8 });
+    expect(info).toMatchObject({ sha256: sha, size: 8 });
     expect(await syncAgentFromGitHub(env)).toMatchObject({ status: "unchanged" });
     expect(calls.filter((u) => u.endsWith("GCBChecker.zip"))).toHaveLength(1);
     asset = { ...asset, updated_at: "2026-12-11T00:00:00Z" };
     expect(await syncAgentFromGitHub(env)).toMatchObject({ status: "updated" });
     const dl = await SELF.fetch(BASE + "/download/GCBChecker.zip");
     expect(new Uint8Array(await dl.arrayBuffer())).toEqual(zip);
+  });
+
+  it("讀取 SHA256SUMS.txt 記下 EXE 雜湊，且與 zip 不符時不上架", async () => {
+    const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 5, 6]);
+    const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", zip))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const exe = "ef".repeat(32);
+    let sums = `${exe}  GCBChecker.exe\n${sha}  GCBChecker.zip\n`;
+    const assets = [
+      { id: 9, name: "GCBChecker.zip", size: zip.length, updated_at: "2026-12-13T00:00:00Z", digest: `sha256:${sha}`, browser_download_url: "https://github.com/x/GCBChecker.zip" },
+      { id: 10, name: "SHA256SUMS.txt", size: 10, updated_at: "2026-12-13T00:00:00Z", digest: null, browser_download_url: "https://github.com/x/SHA256SUMS.txt" },
+    ];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (url.includes("/releases/tags/agent-latest")) return Response.json({ assets });
+      if (url.endsWith("SHA256SUMS.txt")) return new Response(sums);
+      return new Response(zip);
+    });
+    expect(await syncAgentFromGitHub(env)).toMatchObject({ status: "updated" });
+    expect(await agentInfo(env)).toMatchObject({ sha256: sha, exeSha256: exe });
+    sums = `${exe}  GCBChecker.exe\n${"0".repeat(64)}  GCBChecker.zip\n`;
+    expect(await syncAgentFromGitHub(env, true)).toMatchObject({ status: "error", message: "SHA256SUMS 與 zip 不符，未更新" });
   });
 
   it("SHA-256 不符時不上架", async () => {

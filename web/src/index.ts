@@ -36,12 +36,13 @@ app.get("/", async (c) => {
 
 app.get("/download", async (c) => {
   const info = await agentInfo(c.env);
-  return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(!!info, info ? fmtTime(info.uploaded) : null, !!c.get("viewer")?.superAdmin, publicOrigin(c.req.url))));
+  return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(info, !!c.get("viewer")?.superAdmin, publicOrigin(c.req.url))));
 });
 
-app.get("/run.ps1", (c) => {
+app.get("/run.ps1", async (c) => {
   const origin = publicOrigin(c.req.url);
-  return c.body(runScript(origin, scopeOf(c.req.query("scope"))), 200, {
+  const info = await agentInfo(c.env);
+  return c.body(runScript(origin, scopeOf(c.req.query("scope")), info?.exeSha256), 200, {
     "content-type": "text/plain; charset=utf-8",
     "cache-control": "no-cache",
   });
@@ -303,21 +304,6 @@ manage.post("/agent/sync", async (c) => {
   const r: SyncResult = await syncAgentFromGitHub(c.env, true).catch((e) => ({ status: "error", message: String(e) }));
   const msg = "message" in r ? r.message : r.status === "updated" ? "已從 GitHub 更新" : "已是最新版";
   return c.redirect(`/manage/agent?sync=${encodeURIComponent(msg)}`, 303);
-});
-
-manage.post("/agent", async (c) => {
-  if (!c.get("user").superAdmin) return denied(c);
-  const file = (await c.req.formData()).get("file");
-  if (!(file instanceof File) || file.size < 22) return page(c, "上架檢測程式", messagePage("上傳失敗", "請選擇 ZIP 檔。"), 400);
-  const buf = await file.arrayBuffer();
-  const sig = new DataView(buf).getUint32(0, true);
-  if (sig !== 0x04034b50) return page(c, "上架檢測程式", messagePage("上傳失敗", "不是 ZIP 檔。"), 400);
-  const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map((b) => b.toString(16).padStart(2, "0")).join("");
-  await c.env.BUCKET.put(AGENT_KEY, buf, {
-    httpMetadata: { contentType: "application/zip" },
-    customMetadata: { sha256: sha, by: c.get("user").email, source: "upload" },
-  });
-  return c.redirect("/manage/agent", 303);
 });
 
 app.route("/manage", manage);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SELF, env } from "cloudflare:test";
+import { AGENT_KEY } from "../src/zip";
 import { BASE, createUnit, form, get, payload, post } from "./helpers";
 import { buildAppendTail, crc32 } from "../src/zip";
 
@@ -108,10 +109,13 @@ describe("單位版檢測程式", () => {
     new DataView(empty.buffer).setUint32(0, 0x06054b50, true);
     const exe = new TextEncoder().encode("MZ fake exe");
     const zip = new Uint8Array([...buildAppendTail({ cdOffset: 0, cdSize: 0, entries: 0 }, new Uint8Array(0), "GCBChecker/GCBChecker.exe", exe)]);
+    // 只能由 GitHub 同步上架；這裡直接放進 R2 模擬同步結果
+    const exeSha = "ab".repeat(32);
+    await env.BUCKET.put(AGENT_KEY, zip, { customMetadata: { source: "github", sha256: "cd".repeat(32), exe_sha256: exeSha } });
     const up = new FormData();
     up.set("file", new File([zip], "GCBChecker.zip", { type: "application/zip" }));
     const res = await SELF.fetch(BASE + "/manage/agent", { method: "POST", headers: { "x-dev-user": "admin@example.com", origin: BASE }, body: up, redirect: "manual" });
-    expect(res.status).toBe(303);
+    expect(res.status).toBe(404);
 
     const pub = new Uint8Array(await (await SELF.fetch(BASE + "/download/GCBChecker.zip")).arrayBuffer());
     expect(Object.keys(readZip(pub))).toEqual(["GCBChecker/GCBChecker.exe"]);
@@ -129,6 +133,13 @@ describe("單位版檢測程式", () => {
     const page = await (await SELF.fetch(BASE + "/download")).text();
     for (const f of ["GCBChecker.zip", "GCBChecker-OS.zip", "GCBChecker-Chrome.zip", "GCBChecker-Edge.zip"]) expect(page).toContain(`/download/${f}`);
     expect(page).toContain("只能在 Windows 10／11 電腦上執行");
+    expect(page).toContain(exeSha);
+    expect(page).toContain("cd".repeat(32));
+    const ps = await (await SELF.fetch(BASE + "/run.ps1")).text();
+    expect(ps).toContain(`-ne '${exeSha}'`);
+    const mgr = await (await get("/manage/agent")).text();
+    expect(mgr).toContain(exeSha);
+    expect(mgr).not.toContain('type="file"');
   });
 });
 

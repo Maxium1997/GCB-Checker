@@ -74,7 +74,7 @@ Cloudflare Worker（TypeScript＋Hono），部署為 `twgcbtool`、網址 https:
 | `/manage/...` | 單位、電腦、匯入檢測報告、檢測結果、比較、CSV 匯出、成員 | Cloudflare Access |
 
 - 資料庫 D1 `twgcb-db`（`web/migrations`），檢測紀錄保存 30 天，每日 02:00（台北）自動清除。
-- 檢測程式來源：main 建置成功後，GitHub Actions 發布到 Release `agent-latest`，網站每小時同步到 R2（`/manage/agent` 可立即同步，也可網頁上傳），同步時核對 GitHub 記錄的 SHA-256。
+- 檢測程式來源：main 建置成功後，GitHub Actions 發布到 Release `agent-latest`，網站每小時同步到 R2（`/manage/agent` 可立即同步），同步時核對 GitHub 記錄的 SHA-256 與 `SHA256SUMS.txt`。這是唯一的上架方式，網頁不提供上傳。下載頁公布 `GCBChecker.exe` 與 `GCBChecker.zip` 的 SHA-256，啟動檔執行前自動核對 EXE。
 - 檢測結果的唯一來源：單位管理者把 `reports` 內的 `.json` 在單位頁匯入。
 - 文件中心清單在 `web/src/data/documents.json`；規則名稱由 `npm run rules` 從 `rules/packs` 產生。
 

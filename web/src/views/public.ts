@@ -1,6 +1,8 @@
 import { html, raw } from "hono/html";
 import { DOCS, PACKS, SCOPES, docUrl, ruleCount, type Scope } from "../catalog";
 import { launcherName } from "../runscript";
+import { GITHUB_REPO, RELEASE_TAG, type AgentInfo } from "../agent";
+import { fmtTime } from "./layout";
 
 /**
  * 在瀏覽器執行：回傳非 Windows 系統的名稱，Windows 回傳空字串。
@@ -36,7 +38,8 @@ ${packs.map(
 ${agentReady ? "" : html`<p class="mute small">檢測程式尚未上架。</p>`}`;
 }
 
-export function downloadPage(agentReady: boolean, updated: string | null, superAdmin = false, origin = "https://twgcb.dotwebsite.cc") {
+export function downloadPage(info: AgentInfo | null, superAdmin = false, origin = "https://twgcb.dotwebsite.cc") {
+  const agentReady = !!info;
   return html`<h1>檢測程式</h1>
 <div class="notice" id="osnote" hidden>你目前使用的是 <b id="osname"></b>。檢測程式只能在 Windows 10／11 電腦上執行，請在要檢查的 Windows 電腦上下載。<a href="#" id="showdl">仍要下載</a></div>
 <div id="dl">
@@ -46,7 +49,7 @@ ${(Object.keys(SCOPES) as Scope[]).map((k) => html`<div class="card dlcard"><h3>
     ? "自動檢查本機適用的所有基準"
     : SCOPES[k].codes.map((c) => PACKS[c].name).join("、")}</p>
 <div class="row"><a class="btn small" href="/download/${launcherName(k)}">下載啟動檔</a><a class="small" href="/download/${SCOPES[k].file}">或下載 zip</a></div></div>`)}
-</div>${updated ? html`<p class="mute small">更新：${updated}</p>` : ""}`
+</div><p class="mute small">更新：${fmtTime(info!.uploaded)}</p>`
   : html`<p class="mute">檢測程式尚未上架。${superAdmin ? html` <a href="/manage/agent">前往上架</a>` : ""}</p>`}
 </div>
 <script>
@@ -60,6 +63,12 @@ ${agentReady ? html`<h2>使用方式</h2>
 <div class="step"><b>2</b><h3>允許執行</h3><p>出現「Windows 已保護您的電腦」時，按「其他資訊」→「仍要執行」，再確認系統管理員權限。</p></div>
 <div class="step"><b>3</b><h3>查看報告</h3><p>程式會偵測 Windows 版本與瀏覽器並開始檢測，報告存在桌面 <span class="mono">GCBChecker\\reports</span> 資料夾。</p></div>
 </div>
+<h2>核對檔案</h2>
+<p>檢測程式只由 GitHub 自動建置：通過安全掃描與測試後才發布。各版本 zip 內的 <span class="mono">GCBChecker.exe</span> 相同，可用下列 SHA-256 核對；啟動檔執行前也會自動核對，不符就停止。</p>
+<table class="stack"><tr class="h"><th>檔案</th><th>SHA-256</th></tr>
+<tr><td>GCBChecker.exe</td><td class="mono small">${info!.exeSha256 || "下次發布後提供"}</td></tr>
+<tr><td>GCBChecker.zip（全部項目）</td><td class="mono small">${info!.sha256 || "—"}</td></tr></table>
+<p class="mute small">在 PowerShell 執行 <span class="mono">Get-FileHash .\\GCBChecker.exe</span> 比對，或到 <a href="https://github.com/${GITHUB_REPO}/releases/tag/${RELEASE_TAG}" rel="noopener" target="_blank">GitHub Release</a> 對照。</p>
 <h2>報告</h2>
 <ul class="plain">
 <li>每個檢測項目產生一份 <span class="mono">Report_TWGCB編號 名稱_電腦名稱</span> 的 <span class="mono">.html</span> 與 <span class="mono">.csv</span>。</li>

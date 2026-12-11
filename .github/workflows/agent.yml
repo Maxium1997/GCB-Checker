@@ -72,10 +72,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             gh release create agent-latest --title "GCBChecker" --notes "main 分支最新建置。網站 https://twgcb.dotwebsite.cc 自動同步。" --target $env:GITHUB_SHA
           }
-          gh release upload agent-latest GCBChecker.zip --clobber
+          # 公布 SHA-256：網站同步時讀取並顯示，啟動檔執行前核對 EXE
+          $exe = (Get-FileHash pkg\GCBChecker\GCBChecker.exe -Algorithm SHA256).Hash.ToLower()
+          $zip = (Get-FileHash GCBChecker.zip -Algorithm SHA256).Hash.ToLower()
+          "$exe  GCBChecker.exe`n$zip  GCBChecker.zip`n" | Out-File -Encoding ascii -NoNewline SHA256SUMS.txt
+          gh release upload agent-latest GCBChecker.zip SHA256SUMS.txt --clobber
           # 讓標籤指向這次建置的 commit，方便從 Release 追溯原始碼
           gh api -X PATCH "repos/$env:GITHUB_REPOSITORY/git/refs/tags/agent-latest" -f sha=$env:GITHUB_SHA -F force=true | Out-Null
-          gh release edit agent-latest --notes "main 分支最新建置（$($env:GITHUB_SHA.Substring(0,7))）。網站 https://twgcb.dotwebsite.cc 自動同步。"
+          gh release edit agent-latest --notes "main 分支最新建置（$($env:GITHUB_SHA.Substring(0,7))）。網站 https://twgcb.dotwebsite.cc 自動同步。`n`nSHA-256`n- GCBChecker.exe：$exe`n- GCBChecker.zip：$zip"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
