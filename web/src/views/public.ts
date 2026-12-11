@@ -35,7 +35,7 @@ ${packs.map(
 ${agentReady ? "" : html`<p class="mute small">檢測程式尚未上架。</p>`}`;
 }
 
-export function downloadPage(agentReady: boolean, updated: string | null, superAdmin = false) {
+export function downloadPage(agentReady: boolean, updated: string | null, superAdmin = false, origin = "https://twgcb.dotwebsite.cc") {
   return html`<h1>檢測程式</h1>
 <div class="notice" id="osnote" hidden>你目前使用的是 <b id="osname"></b>。檢測程式只能在 Windows 10／11 電腦上執行，請在要檢查的 Windows 電腦上下載。<a href="#" id="showdl">仍要下載</a></div>
 <div id="dl">
@@ -52,6 +52,11 @@ ${(Object.keys(SCOPES) as Scope[]).map((k) => html`<a class="card" href="/downlo
 if(!name)return;document.getElementById('osname').textContent=name;document.getElementById('osnote').hidden=false;
 const dl=document.getElementById('dl');dl.hidden=true;document.getElementById('showdl').addEventListener('click',e=>{e.preventDefault();dl.hidden=false;e.target.remove();});})();
 </script>
+${agentReady ? html`<h2>不下載檔案直接執行</h2>
+<p>在要檢查的電腦上，於「開始」按右鍵選「Windows PowerShell」或「終端機」，貼上下列指令後按 Enter。程式會下載到桌面的 <span class="mono">GCBChecker</span> 資料夾並自動執行，不會被 SmartScreen 擋下。</p>
+<div class="row"><code class="mono cmd" id="cmd">irm ${origin}/run.ps1 | iex</code><button type="button" class="btn small ghost" id="copy">複製</button></div>
+<p class="mute small">只檢查單一項目時，在網址後加上 <span class="mono">?scope=os</span>、<span class="mono">?scope=chrome</span> 或 <span class="mono">?scope=edge</span>，例如 <span class="mono">irm "${origin}/run.ps1?scope=chrome" | iex</span>。單位版請從單位管理頁下載。</p>
+<script>document.getElementById('copy').addEventListener('click',e=>{navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(()=>{e.target.textContent='已複製'})});</script>` : ""}
 <h2>使用方式</h2>
 <ol class="steps">
 <li>解壓縮前，在 zip 檔按右鍵選「內容」，勾選「解除封鎖」後按確定，可避免 Windows SmartScreen 擋下。若仍出現「Windows 已保護您的電腦」，按「其他資訊」再按「仍要執行」。</li>

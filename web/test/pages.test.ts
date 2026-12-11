@@ -149,3 +149,17 @@ describe("單位版檢測程式", () => {
     expect(page).toContain("只能在 Windows 10／11 電腦上執行");
   });
 });
+
+describe("PowerShell 直接執行", () => {
+  it("run.ps1 依範圍下載對應的檔案", async () => {
+    const { SELF } = await import("cloudflare:test");
+    const all = await SELF.fetch("https://twgcb.dotwebsite.cc/run.ps1");
+    expect(all.status).toBe(200);
+    expect(all.headers.get("content-type")).toContain("text/plain");
+    const body = await all.text();
+    expect(body).toContain("https://twgcb.dotwebsite.cc/download/GCBChecker.zip");
+    expect(body).toContain("-Verb RunAs");
+    const chrome = await (await SELF.fetch("https://twgcb.dotwebsite.cc/run.ps1?scope=chrome")).text();
+    expect(chrome).toContain("/download/GCBChecker-Chrome.zip");
+  });
+});

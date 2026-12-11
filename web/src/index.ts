@@ -9,6 +9,7 @@ import { MAX_BODY, ReportError, loadResults, parseReport, purgeExpired, storeRep
 import { AGENT_KEY, agentZipWithConfig } from "./zip";
 import { agentInfo, syncAgentFromGitHub, type SyncResult } from "./agent";
 import { PACKS, SCOPES, scopeOf, type Scope } from "./catalog";
+import { runScript } from "./runscript";
 import { fmtTime, layout } from "./views/layout";
 import { docsPage, downloadPage, homePage } from "./views/public";
 import {
@@ -36,7 +37,15 @@ app.get("/", async (c) => {
 
 app.get("/download", async (c) => {
   const info = await agentInfo(c.env);
-  return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(!!info, info ? fmtTime(info.uploaded) : null, !!c.get("viewer")?.superAdmin)));
+  return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(!!info, info ? fmtTime(info.uploaded) : null, !!c.get("viewer")?.superAdmin, new URL(c.req.url).origin)));
+});
+
+app.get("/run.ps1", (c) => {
+  const origin = new URL(c.req.url).origin;
+  return c.body(runScript(origin, scopeOf(c.req.query("scope"))), 200, {
+    "content-type": "text/plain; charset=utf-8",
+    "cache-control": "no-cache",
+  });
 });
 
 app.get("/download/:file{GCBChecker(-OS|-Chrome|-Edge)?\\.zip}", async (c) => {
