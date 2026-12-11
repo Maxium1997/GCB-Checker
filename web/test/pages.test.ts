@@ -163,3 +163,18 @@ describe("PowerShell 直接執行", () => {
     expect(chrome).toContain("/download/GCBChecker-Chrome.zip");
   });
 });
+
+describe("啟動檔", () => {
+  it("依範圍產生 .cmd，呼叫對應的 run.ps1", async () => {
+    const { SELF } = await import("cloudflare:test");
+    const res = await SELF.fetch("https://twgcb.dotwebsite.cc/download/GCBChecker-Chrome.cmd");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-disposition")).toContain("GCBChecker-Chrome.cmd");
+    const text = await res.text();
+    expect(text).toContain("irm 'https://twgcb.dotwebsite.cc/run.ps1?scope=chrome' | iex");
+    expect(text).toContain("\r\n");
+    expect(/^[\x00-\x7f]*$/.test(text)).toBe(true);
+    const all = await (await SELF.fetch("https://twgcb.dotwebsite.cc/download/GCBChecker.cmd")).text();
+    expect(all).toContain("run.ps1?scope=all");
+  });
+});

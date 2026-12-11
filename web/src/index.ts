@@ -9,7 +9,7 @@ import { MAX_BODY, ReportError, loadResults, parseReport, purgeExpired, storeRep
 import { AGENT_KEY, agentZipWithConfig } from "./zip";
 import { agentInfo, syncAgentFromGitHub, type SyncResult } from "./agent";
 import { PACKS, SCOPES, scopeOf, type Scope } from "./catalog";
-import { runScript } from "./runscript";
+import { launcherCmd, launcherName, publicOrigin, runScript } from "./runscript";
 import { fmtTime, layout } from "./views/layout";
 import { docsPage, downloadPage, homePage } from "./views/public";
 import {
@@ -37,13 +37,22 @@ app.get("/", async (c) => {
 
 app.get("/download", async (c) => {
   const info = await agentInfo(c.env);
-  return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(!!info, info ? fmtTime(info.uploaded) : null, !!c.get("viewer")?.superAdmin, new URL(c.req.url).origin)));
+  return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(!!info, info ? fmtTime(info.uploaded) : null, !!c.get("viewer")?.superAdmin, publicOrigin(c.req.url))));
 });
 
 app.get("/run.ps1", (c) => {
-  const origin = new URL(c.req.url).origin;
+  const origin = publicOrigin(c.req.url);
   return c.body(runScript(origin, scopeOf(c.req.query("scope"))), 200, {
     "content-type": "text/plain; charset=utf-8",
+    "cache-control": "no-cache",
+  });
+});
+
+app.get("/download/:file{GCBChecker(-OS|-Chrome|-Edge)?\\.cmd}", (c) => {
+  const scope = (Object.keys(SCOPES) as Scope[]).find((k) => launcherName(k) === c.req.param("file")) ?? "all";
+  return c.body(launcherCmd(publicOrigin(c.req.url), scope), 200, {
+    "content-type": "application/octet-stream",
+    "content-disposition": `attachment; filename="${launcherName(scope)}"`,
     "cache-control": "no-cache",
   });
 });
@@ -109,7 +118,7 @@ manage.use("*", async (c, next) => {
   if (!user) return c.html(layout("單位管理", "manage", null, messagePage("需要登入", "請透過 Cloudflare Access 登入後再使用單位管理。")), 401);
   if (c.req.method !== "GET" && c.req.method !== "HEAD") {
     const origin = c.req.header("origin");
-    if (origin && origin !== new URL(c.req.url).origin) return c.text("Forbidden", 403);
+    if (origin && origin !== publicOrigin(c.req.url)) return c.text("Forbidden", 403);
     if (!origin && !(c.req.header("sec-fetch-site") ?? "same-origin").startsWith("same")) return c.text("Forbidden", 403);
   }
   c.set("user", user);
@@ -240,7 +249,7 @@ manage.get("/units/:id/agent.zip", async (c) => {
   const unit = await c.env.DB.prepare("SELECT id, name, key_version FROM units WHERE id = ?").bind(id).first<{ id: string; name: string; key_version: number }>();
   if (!unit) return c.notFound();
   const scope = scopeOf(c.req.query("scope"));
-  const origin = new URL(c.req.url).origin;
+  const origin = publicOrigin(c.req.url);
   const res = await agentZipWithConfig(c.env.BUCKET, {
     server: origin,
     unit_key: await makeUnitKey(c.env.REPORT_KEY_SECRET, unit.id, unit.key_version),

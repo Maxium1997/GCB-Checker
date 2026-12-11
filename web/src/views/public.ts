@@ -1,5 +1,6 @@
 import { html, raw } from "hono/html";
 import { DOCS, PACKS, SCOPES, docUrl, ruleCount, type Scope } from "../catalog";
+import { launcherName } from "../runscript";
 
 /**
  * 在瀏覽器執行：回傳非 Windows 系統的名稱，Windows 回傳空字串。
@@ -41,9 +42,10 @@ export function downloadPage(agentReady: boolean, updated: string | null, superA
 <div id="dl">
 ${agentReady
   ? html`<div class="grid">
-${(Object.keys(SCOPES) as Scope[]).map((k) => html`<a class="card" href="/download/${SCOPES[k].file}"><h3>${k === "all" ? "全部項目" : `只檢查 ${SCOPES[k].label}`}</h3><p class="mono">${SCOPES[k].file}</p><p>${k === "all"
+${(Object.keys(SCOPES) as Scope[]).map((k) => html`<div class="card dlcard"><h3>${k === "all" ? "全部項目" : `只檢查 ${SCOPES[k].label}`}</h3><p>${k === "all"
     ? "自動檢查本機適用的所有基準"
-    : SCOPES[k].codes.map((c) => PACKS[c].name).join("、")}</p></a>`)}
+    : SCOPES[k].codes.map((c) => PACKS[c].name).join("、")}</p>
+<div class="row"><a class="btn small" href="/download/${launcherName(k)}">下載啟動檔</a><a class="small" href="/download/${SCOPES[k].file}">或下載 zip</a></div></div>`)}
 </div>${updated ? html`<p class="mute small">更新：${updated}</p>` : ""}`
   : html`<p class="mute">檢測程式尚未上架。${superAdmin ? html` <a href="/manage/agent">前往上架</a>` : ""}</p>`}
 </div>
@@ -52,12 +54,15 @@ ${(Object.keys(SCOPES) as Scope[]).map((k) => html`<a class="card" href="/downlo
 if(!name)return;document.getElementById('osname').textContent=name;document.getElementById('osnote').hidden=false;
 const dl=document.getElementById('dl');dl.hidden=true;document.getElementById('showdl').addEventListener('click',e=>{e.preventDefault();dl.hidden=false;e.target.remove();});})();
 </script>
-${agentReady ? html`<h2>不下載檔案直接執行</h2>
-<p>在要檢查的電腦上，於「開始」按右鍵選「Windows PowerShell」或「終端機」，貼上下列指令後按 Enter。程式會下載到桌面的 <span class="mono">GCBChecker</span> 資料夾並自動執行，不會被 SmartScreen 擋下。</p>
-<div class="row"><code class="mono cmd" id="cmd">irm ${origin}/run.ps1 | iex</code><button type="button" class="btn small ghost" id="copy">複製</button></div>
-<p class="mute small">只檢查單一項目時，在網址後加上 <span class="mono">?scope=os</span>、<span class="mono">?scope=chrome</span> 或 <span class="mono">?scope=edge</span>，例如 <span class="mono">irm "${origin}/run.ps1?scope=chrome" | iex</span>。單位版請從單位管理頁下載。</p>
+${agentReady ? html`<h2>使用方式</h2>
+<ol class="steps">
+<li>下載上方的啟動檔（<span class="mono">.cmd</span>），在要檢查的電腦上點兩下。</li>
+<li>如果出現「Windows 已保護您的電腦」，按「其他資訊」→「仍要執行」。這只會發生在啟動檔本身，之後下載的檢測程式不會再被擋。</li>
+<li>啟動檔會把最新版檢測程式下載到桌面的 <span class="mono">GCBChecker</span> 資料夾，跳出系統管理員權限確認後開始檢測。</li>
+</ol>
+<p class="mute small">也可以不下載任何檔案：在 PowerShell 貼上 <code class="mono cmd" id="cmd">irm ${origin}/run.ps1 | iex</code> <button type="button" class="btn small ghost" id="copy">複製</button>　只檢查單一項目時在網址後加 <span class="mono">?scope=os</span>、<span class="mono">chrome</span> 或 <span class="mono">edge</span>。</p>
 <script>document.getElementById('copy').addEventListener('click',e=>{navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(()=>{e.target.textContent='已複製'})});</script>` : ""}
-<h2>使用方式</h2>
+<h2>使用 zip 檔與報告說明</h2>
 <ol class="steps">
 <li>解壓縮前，在 zip 檔按右鍵選「內容」，勾選「解除封鎖」後按確定，可避免 Windows SmartScreen 擋下。若仍出現「Windows 已保護您的電腦」，按「其他資訊」再按「仍要執行」。</li>
 <li>解壓縮後，在 <span class="mono">GCBChecker.exe</span> 按右鍵選「以系統管理員身分執行」。</li>
