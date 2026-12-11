@@ -50,6 +50,8 @@ ol.steps{padding-left:20px}ol.steps li{margin:6px 0}
 details.grp{margin:0 0 10px}details.grp>summary{cursor:pointer;padding:6px 2px;color:var(--mute);font-size:14px;list-style-position:inside}
 details.grp>summary b{color:var(--ink);font-weight:600;margin-right:6px}
 .search{min-width:280px}
+.dlcard{display:flex;flex-direction:column}.dlcard .row{margin:auto 0 0;padding-top:12px}
+code.cmd{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;user-select:all;overflow-wrap:anywhere}
 @media (max-width:720px){
 .bar{flex-wrap:wrap;gap:6px 16px;padding:12px 16px}
 nav{order:3;flex-basis:100%;gap:18px;overflow-x:auto;white-space:nowrap}

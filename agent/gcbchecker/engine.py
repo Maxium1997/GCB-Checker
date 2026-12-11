@@ -50,6 +50,7 @@ def _major(version: str) -> int | None:
 
 class Engine:
     def __init__(self, sources: Sources, product_version: str = ""):
+        self.product_version = product_version
         self.product_major = _major(product_version)
         self.registry = sources.registry
         self._secedit = _Lazy(sources.secedit)
@@ -96,7 +97,8 @@ class Engine:
             return RuleResult(rule, Status.ERROR, "", "無法取得產品版本，無法判斷是否適用")
         reason = self.not_applicable(rule)
         if reason:
-            return RuleResult(rule, Status.NA, "", reason)
+            # 目前設定值欄顯示偵測到的版本，原因放在備註
+            return RuleResult(rule, Status.NA, f"目前版本 {self.product_version}", reason)
         if rule.check is None:
             return RuleResult(rule, Status.MANUAL, "", rule.remark or "需人工確認")
         try:

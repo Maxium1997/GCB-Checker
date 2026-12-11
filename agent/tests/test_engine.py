@@ -47,6 +47,7 @@ def test_statuses():
     assert by["0002"].status == Status.FAIL and by["0002"].actual == "6"
     assert by["0003"].status == Status.PASS
     assert by["0004"].status == Status.NA
+    assert by["0004"].actual == "目前版本 145.0.7632.160" and by["0004"].detail == "僅適用 88 版以前"
     assert by["0005"].status == Status.MANUAL
     assert by["0006"].status == Status.PASS
     assert res.summary == {"total": 6, "pass": 3, "fail": 1, "error": 0, "manual": 1, "na": 1}
