@@ -15,8 +15,8 @@ export function unitsPage(units: UnitRow[], superAdmin: boolean) {
   return html`<h1>單位管理</h1>
 ${superAdmin ? html`<div class="row"><a class="btn ghost" href="/manage/agent">上架檢測程式</a></div>` : ""}
 ${units.length
-  ? html`<table><tr><th>單位</th><th>代號</th><th class="num">電腦</th><th class="num">檢測紀錄</th><th>身分</th></tr>
-${units.map((u) => html`<tr><td><a href="/manage/units/${u.id}">${u.name}</a></td><td class="mono">${u.id}</td><td class="num">${u.hosts}</td><td class="num">${u.scans}</td><td>${ROLE[u.role] ?? u.role}</td></tr>`)}
+  ? html`<table class="stack"><tr class="h"><th>單位</th><th>代號</th><th class="num">電腦</th><th class="num">檢測紀錄</th><th>身分</th></tr>
+${units.map((u) => html`<tr><td><a href="/manage/units/${u.id}">${u.name}</a></td><td class="mono l2">${u.id}</td><td class="num l2 lab inl" data-l="電腦">${u.hosts}</td><td class="num l2 lab inl" data-l="檢測紀錄">${u.scans}</td><td class="end">${ROLE[u.role] ?? u.role}</td></tr>`)}
 </table>`
   : html`<p class="mute">${superAdmin ? "尚無單位，請在下方新增。" : "尚未加入任何單位，請洽系統管理者。"}</p>`}
 ${superAdmin
@@ -29,10 +29,10 @@ ${superAdmin
   : ""}`;
 }
 
-function packCell(scan: ScanRow | undefined) {
-  if (!scan) return html`<td class="mute">—</td>`;
+function packCell(scan: ScanRow | undefined, label: string) {
+  if (!scan) return html`<td class="mute o4 lab inl" data-l="${label}">—</td>`;
   const pct = scan.total ? Math.round((scan.pass / scan.total) * 100) : 0;
-  return html`<td><a href="/manage/scans/${scan.id}">${pct}%</a> <span class="mute small">${scan.fail} 不符合${scan.error ? html`・${scan.error} 異常` : ""}</span></td>`;
+  return html`<td class="o4 lab inl" data-l="${label}"><a href="/manage/scans/${scan.id}">${pct}%</a> <span class="mute small">${scan.fail} 不符合${scan.error ? html`・${scan.error} 異常` : ""}</span></td>`;
 }
 
 export function unitPage(opts: {
@@ -69,14 +69,15 @@ ${agentReady
 <button class="btn small">上傳</button></form>
 ${summaryCards(totals)}
 ${hosts.length
-  ? html`<table><tr><th>電腦名稱</th><th>作業系統</th>${codes.map((c) => html`<th>${PACKS[c]?.name ?? c}</th>`)}<th>最後回報</th></tr>
-${hosts.map((h) => html`<tr><td><a href="/manage/hosts/${h.id}">${h.hostname}</a></td><td class="small">${h.os_name ?? ""} ${h.os_build ?? ""}</td>${codes.map((c) => packCell(byHost.get(h.id)?.get(c)))}<td class="small">${fmtTime(h.last_seen)}</td></tr>`)}
+  ? html`<table class="stack"><tr class="h"><th>電腦名稱</th><th>作業系統</th>${codes.map((c) => html`<th>${PACKS[c]?.name ?? c}</th>`)}<th>最後回報</th></tr>
+${hosts.map((h) => html`<tr><td><a href="/manage/hosts/${h.id}">${h.hostname}</a></td><td class="small l2">${h.os_name ?? ""} ${h.os_build ?? ""}</td>${codes.map((c) => packCell(byHost.get(h.id)?.get(c), PACKS[c]?.name ?? c))}<td class="small end mute">${fmtTime(h.last_seen)}</td></tr>`)}
 </table>`
   : html`<p class="mute">尚無回報。</p>`}
 <h2>成員</h2>
-<table><tr><th>信箱</th><th>身分</th>${canAdmin ? html`<th></th>` : ""}</tr>
-${members.map((m) => html`<tr><td>${m.email}</td><td>${ROLE[m.role]}</td>${canAdmin
-  ? html`<td><form class="inline" method="post" action="/manage/units/${unit.id}/members/remove"><input type="hidden" name="email" value="${m.email}"><button class="btn small ghost">移除</button></form></td>`
+<table class="stack"><tr class="h"><th>信箱</th><th>身分</th>${canAdmin ? html`<th></th>` : ""}</tr>
+${members.length ? "" : html`<tr><td class="mute" colspan="3">尚無成員</td></tr>`}
+${members.map((m) => html`<tr><td>${m.email}</td><td class="l2">${ROLE[m.role]}</td>${canAdmin
+  ? html`<td class="end"><form class="inline" method="post" action="/manage/units/${unit.id}/members/remove"><input type="hidden" name="email" value="${m.email}"><button class="btn small ghost">移除</button></form></td>`
   : ""}</tr>`)}
 </table>
 ${canAdmin
@@ -99,11 +100,11 @@ ${codes.map((code) => {
   const list = scans.filter((s) => s.pack_code === code);
   return html`<h2>${PACKS[code]?.name ?? list[0].pack_name} <span class="mute small mono">${code}</span></h2>
 <form method="get" action="/manage/compare">
-<table><tr><th>比較</th><th>檢測時間</th><th class="num">全部</th><th class="num">符合</th><th class="num">不符合</th><th class="num">異常</th><th>文件版本</th><th></th></tr>
+<table class="stack"><tr class="h"><th>比較</th><th>檢測時間</th><th class="num">全部</th><th class="num">符合</th><th class="num">不符合</th><th class="num">異常</th><th>文件版本</th><th></th></tr>
 ${list.map((s, i) => html`<tr>
 <td><input type="radio" name="a" value="${s.id}" ${i === 1 ? "checked" : ""}> <input type="radio" name="b" value="${s.id}" ${i === 0 ? "checked" : ""}></td>
-<td>${fmtTime(s.scanned_at)}</td><td class="num">${s.total}</td><td class="num">${s.pass}</td><td class="num">${s.fail}</td><td class="num">${s.error}</td>
-<td>v${s.doc_version ?? ""}</td><td><a href="/manage/scans/${s.id}">檢視</a></td></tr>`)}
+<td>${fmtTime(s.scanned_at)}</td><td class="num l2 lab inl" data-l="全部">${s.total}</td><td class="num l2 lab inl" data-l="符合">${s.pass}</td><td class="num l2 lab inl" data-l="不符合">${s.fail}</td><td class="num l2 lab inl" data-l="異常">${s.error}</td>
+<td class="l2">v${s.doc_version ?? ""}</td><td class="end"><a href="/manage/scans/${s.id}">檢視</a></td></tr>`)}
 </table>
 ${list.length > 1 ? html`<div class="row"><span class="mute small">左欄選較早、右欄選較新</span><button class="btn small">比較</button></div>` : ""}
 </form>`;
@@ -128,8 +129,8 @@ ${summaryCards(scan)}
 <div class="tabs" id="tabs"><button class="on" data-f="">全部</button><button data-f="fail">不符合</button><button data-f="error">異常</button><button data-f="pass">符合</button>${scan.manual ? html`<button data-f="manual">人工確認</button>` : ""}${scan.na ? html`<button data-f="na">不適用</button>` : ""}</div>
 <a class="btn small ghost" href="/manage/scans/${scan.id}.csv">下載 CSV</a>
 </div>
-<table id="results" style="table-layout:fixed"><tr><th style="width:56px">項次</th><th style="width:150px">TWGCB-ID</th><th style="width:130px">類別</th><th>原則設定名稱</th><th style="width:22%">GCB設定值</th><th style="width:22%">目前設定值</th><th style="width:96px">檢測結果</th></tr>
-${rows.map((r) => html`<tr data-s="${r.status}"><td class="num">${r.seq || ""}</td><td class="mono nw">${r.id}</td><td class="small">${r.category}</td><td>${r.title}</td><td class="pre small">${r.expected}</td><td class="pre small">${r.actual}${r.detail ? html`<div class="mute">${r.detail}</div>` : ""}</td><td>${statusTag(r.status)}</td></tr>`)}
+<table id="results" class="stack" style="table-layout:fixed"><tr class="h"><th style="width:56px">項次</th><th style="width:150px">TWGCB-ID</th><th style="width:130px">類別</th><th>原則設定名稱</th><th style="width:22%">GCB設定值</th><th style="width:22%">目前設定值</th><th style="width:96px">檢測結果</th></tr>
+${rows.map((r) => html`<tr data-s="${r.status}"><td class="num mute">${r.seq || ""}</td><td class="mono nw">${r.id}</td><td class="small o3 mute">${r.category}</td><td class="o2">${r.title}</td><td class="pre small o4 lab" data-l="GCB設定值">${r.expected}</td><td class="pre small o4 lab" data-l="目前設定值">${r.actual}${r.detail ? html`<div class="mute">${r.detail}</div>` : ""}</td><td class="end">${statusTag(r.status)}</td></tr>`)}
 </table>
 <script>
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -154,10 +155,10 @@ export function comparePage(a: ScanRow & { unit_id: string; unit_name: string },
   };
   return html`<p class="small"><a href="/manage/units/${a.unit_id}">${a.unit_name}</a> ／ <a href="/manage/hosts/${b.host_id}">${b.hostname}</a></p>
 <h1>比較：${b.pack_code} ${b.pack_name}</h1>
-<table>
-<tr><th></th><th>檢測時間</th><th class="num">全部</th><th class="num">符合</th><th class="num">不符合</th><th class="num">異常</th></tr>
-<tr><td>較早</td><td><a href="/manage/scans/${a.id}">${a.hostname}・${fmtTime(a.scanned_at)}</a></td><td class="num">${a.total}</td><td class="num">${a.pass}</td><td class="num">${a.fail}</td><td class="num">${a.error}</td></tr>
-<tr><td>較新</td><td><a href="/manage/scans/${b.id}">${b.hostname}・${fmtTime(b.scanned_at)}</a></td><td class="num">${b.total}${delta(a.total, b.total)}</td><td class="num">${b.pass}${delta(a.pass, b.pass)}</td><td class="num">${b.fail}${delta(a.fail, b.fail)}</td><td class="num">${b.error}${delta(a.error, b.error)}</td></tr>
+<table class="stack">
+<tr class="h"><th></th><th>檢測時間</th><th class="num">全部</th><th class="num">符合</th><th class="num">不符合</th><th class="num">異常</th></tr>
+<tr><td class="mute">較早</td><td><a href="/manage/scans/${a.id}">${a.hostname}・${fmtTime(a.scanned_at)}</a></td><td class="num l2 lab inl" data-l="全部">${a.total}</td><td class="num l2 lab inl" data-l="符合">${a.pass}</td><td class="num l2 lab inl" data-l="不符合">${a.fail}</td><td class="num l2 lab inl" data-l="異常">${a.error}</td></tr>
+<tr><td class="mute">較新</td><td><a href="/manage/scans/${b.id}">${b.hostname}・${fmtTime(b.scanned_at)}</a></td><td class="num l2 lab inl" data-l="全部">${b.total}${delta(a.total, b.total)}</td><td class="num l2 lab inl" data-l="符合">${b.pass}${delta(a.pass, b.pass)}</td><td class="num l2 lab inl" data-l="不符合">${b.fail}${delta(a.fail, b.fail)}</td><td class="num l2 lab inl" data-l="異常">${b.error}${delta(a.error, b.error)}</td></tr>
 </table>
 <div class="stats" style="margin-top:16px">
 <div class="stat"><b>${changed.length}</b><span>有變動</span></div>
@@ -165,10 +166,10 @@ export function comparePage(a: ScanRow & { unit_id: string; unit_name: string },
 <div class="stat fail"><b>${broke}</b><span>改為不符合</span></div>
 </div>
 ${changed.length
-  ? html`<table style="table-layout:fixed"><tr><th style="width:56px">項次</th><th style="width:150px">TWGCB-ID</th><th>原則設定名稱</th><th style="width:22%">GCB設定值</th><th style="width:20%">較早</th><th style="width:20%">較新</th></tr>
-${changed.map((c) => html`<tr><td class="num">${c.seq || ""}</td><td class="mono nw">${c.id}</td><td>${c.title}</td><td class="pre small">${c.expected}</td>
-<td class="small">${c.a ? html`${statusTag(c.a[1])}<div class="pre">${c.a[2]}</div>` : html`<span class="mute">無</span>`}</td>
-<td class="small">${c.b ? html`${statusTag(c.b[1])}<div class="pre">${c.b[2]}</div>` : html`<span class="mute">無</span>`}</td></tr>`)}
+  ? html`<table class="stack" style="table-layout:fixed"><tr class="h"><th style="width:56px">項次</th><th style="width:150px">TWGCB-ID</th><th>原則設定名稱</th><th style="width:22%">GCB設定值</th><th style="width:20%">較早</th><th style="width:20%">較新</th></tr>
+${changed.map((c) => html`<tr><td class="num mute">${c.seq || ""}</td><td class="mono nw">${c.id}</td><td class="o2">${c.title}</td><td class="pre small o4 lab" data-l="GCB設定值">${c.expected}</td>
+<td class="small o4 lab" data-l="較早">${c.a ? html`${statusTag(c.a[1])}<div class="pre">${c.a[2]}</div>` : html`<span class="mute">無</span>`}</td>
+<td class="small o4 lab" data-l="較新">${c.b ? html`${statusTag(c.b[1])}<div class="pre">${c.b[2]}</div>` : html`<span class="mute">無</span>`}</td></tr>`)}
 </table>`
   : html`<p class="mute">兩次檢測結果相同。</p>`}`;
 }

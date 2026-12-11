@@ -47,6 +47,39 @@ input[type=text],input[type=email],input[type=search],select{font:inherit;paddin
 ol.steps{padding-left:20px}ol.steps li{margin:6px 0}
 .notice{background:var(--accent-soft);border-radius:10px;padding:12px 16px;margin:12px 0}
 .delta-up{color:var(--pass)}.delta-down{color:var(--fail)}
+details.grp{margin:0 0 10px}details.grp>summary{cursor:pointer;padding:6px 2px;color:var(--mute);font-size:14px;list-style-position:inside}
+details.grp>summary b{color:var(--ink);font-weight:600;margin-right:6px}
+.search{min-width:280px}
+@media (max-width:720px){
+.bar{flex-wrap:wrap;gap:6px 16px;padding:12px 16px}
+nav{order:3;flex-basis:100%;gap:18px;overflow-x:auto;white-space:nowrap}
+.who{margin-left:auto}
+main{padding:20px 16px 48px}
+h1{font-size:22px;margin-bottom:16px}h2{font-size:17px;margin-top:26px}
+.row input,.row select,.search{flex:1 1 180px;min-width:0}
+.row .btn{flex:none}
+.tabs{flex-wrap:wrap}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.two,table.stack{overflow:visible}
+.two tbody,.stack tbody{display:block}
+.two tr.h,.stack tr.h{display:none}
+.two tr,.stack tr{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.two tr:last-child,.stack tr:last-child{border-bottom:0}
+.two tr[hidden],.stack tr[hidden]{display:none}
+.two tr::after,.stack tr::after{content:"";order:1;flex-basis:100%;height:0}
+.two td,.stack td{border:0;padding:0;width:auto!important}
+.two .grow{flex:1;min-width:0}
+.two .l2{order:2;color:var(--mute);font-size:13px}
+.two td.num{text-align:left}
+.stack .end{margin-left:auto}
+.stack .o2{order:2;flex-basis:100%}.stack .o3{order:3;flex-basis:100%}.stack .o4{order:4;flex-basis:100%}
+.stack .o3.mute,.stack .o2.mute{font-size:13px}
+.lab::before{content:attr(data-l);color:var(--mute);font-size:12px;margin-right:6px}
+.stack .lab::before{display:block;margin:4px 0 0}
+.stack .lab.inl::before{display:inline;margin:0 6px 0 0}
+.stack .l2{order:2;color:var(--mute);font-size:13px}
+.stack td.num{text-align:left}
+}
 `;
 
 export function layout(title: string, active: string, user: User | null, body: Content) {
