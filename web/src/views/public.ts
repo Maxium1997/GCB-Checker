@@ -54,6 +54,7 @@ const dl=document.getElementById('dl');dl.hidden=true;document.getElementById('s
 </script>
 <h2>使用方式</h2>
 <ol class="steps">
+<li>解壓縮前，在 zip 檔按右鍵選「內容」，勾選「解除封鎖」後按確定，可避免 Windows SmartScreen 擋下。若仍出現「Windows 已保護您的電腦」，按「其他資訊」再按「仍要執行」。</li>
 <li>解壓縮後，在 <span class="mono">GCBChecker.exe</span> 按右鍵選「以系統管理員身分執行」。</li>
 <li>程式先顯示偵測到的 Windows 版本與瀏覽器，再讓你選擇要檢查的項目（直接按 Enter 檢查全部）；不適用的項目會說明原因並略過，例如未安裝 Chrome 或為 Windows Server。</li>
 <li>報告存在程式旁的 <span class="mono">reports</span> 資料夾：<span class="mono">Report_TWGCB編號 名稱_電腦名稱.csv</span> 與 <span class="mono">.html</span>。</li>
