@@ -22,5 +22,5 @@
     "ACCESS_AUD": "1a957f7833a0ee567bbcd2f27ec4229cb954a53cbd2b6d02701d9b675c092b59",
     "RETENTION_DAYS": "30"
   }
-  // secrets：REPORT_KEY_SECRET、SUPER_ADMINS（系統管理者信箱，逗號分隔）
+  // secrets：SUPER_ADMINS（系統管理者信箱，逗號分隔）
 }

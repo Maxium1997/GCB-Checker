@@ -1,6 +1,6 @@
 import { SCOPES, type Scope } from "./catalog";
 
-/** 對外網址；正式環境一律用 https（回報金鑰與下載都不能走明文）。 */
+/** 對外網址；正式環境一律用 https（下載不能走明文）。 */
 export function publicOrigin(requestUrl: string): string {
   const u = new URL(requestUrl);
   return u.hostname === "localhost" || u.hostname === "127.0.0.1" ? u.origin : `https://${u.host}`;
@@ -11,7 +11,7 @@ export function publicOrigin(requestUrl: string): string {
  * 由 PowerShell 下載的檔案不會被標記為「來自網際網路」，所以解壓後的 EXE 不會被 SmartScreen 擋下。
  * 需相容 Windows PowerShell 5.1。
  */
-export function runScript(origin: string, scope: Scope): string {
+export function runScript(origin: string, scope: Scope, exeSha256?: string): string {
   const url = `${origin}/download/${SCOPES[scope].file}`;
   return `# TWGCB 檢測程式：下載最新版並執行
 $ErrorActionPreference = 'Stop'
@@ -21,13 +21,16 @@ $dest = Join-Path ([Environment]::GetFolderPath('Desktop')) 'GCBChecker'
 $zip = Join-Path $env:TEMP 'GCBChecker-download.zip'
 Write-Host '下載檢測程式…'
 Invoke-WebRequest -UseBasicParsing -Uri '${url}' -OutFile $zip
-# 移除上次留下的設定檔，避免沿用其他檢查範圍；reports 資料夾保留
-if (Test-Path $dest) { Get-ChildItem -Path $dest -Recurse -Filter 'config.json' | Remove-Item -Force }
+# 清掉上次的程式、規則與設定，只保留 reports 資料夾，避免載入舊的或多出來的規則檔
+if (Test-Path $dest) { Get-ChildItem -Path $dest -Force | Where-Object { $_.Name -ne 'reports' } | Remove-Item -Recurse -Force }
 Expand-Archive -Path $zip -DestinationPath $dest -Force
 Remove-Item $zip -Force
 $exe = Get-ChildItem -Path $dest -Recurse -Filter 'GCBChecker.exe' | Select-Object -First 1
 if (-not $exe) { throw '找不到 GCBChecker.exe' }
-Write-Host ('已放在 ' + $exe.DirectoryName + '，報告會存在旁邊的 reports 資料夾。')
+${exeSha256 && /^[0-9a-f]{64}$/.test(exeSha256) ? `# 核對網站公布的 SHA-256，不符就不執行
+if ((Get-FileHash -Algorithm SHA256 -Path $exe.FullName).Hash.ToLower() -ne '${exeSha256}') { Remove-Item $exe.FullName -Force; throw 'GCBChecker.exe 的 SHA-256 與網站公布的不符，已停止執行' }
+Write-Host 'SHA-256 核對正確。'
+` : ""}Write-Host ('已放在 ' + $exe.DirectoryName + '，報告會存在旁邊的 reports 資料夾。')
 Start-Process -FilePath $exe.FullName -WorkingDirectory $exe.DirectoryName -Verb RunAs
 `;
 }

@@ -1,21 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { env } from "cloudflare:test";
+import { SELF, env } from "cloudflare:test";
 import { createUnit, payload, post } from "./helpers";
-import { makeUnitKey, verifyUnitKey } from "../src/keys";
 import { purgeExpired } from "../src/reports";
 
-describe("回報金鑰", () => {
-  it("驗證正確金鑰，拒絕竄改", async () => {
-    const key = await makeUnitKey("s", "unit-a", 3);
-    expect(await verifyUnitKey("s", key)).toEqual({ unitId: "unit-a", version: 3 });
-    expect(await verifyUnitKey("other", key)).toBeNull();
-    expect(await verifyUnitKey("s", key.replace("unit-a", "unit-b"))).toBeNull();
-    expect(await verifyUnitKey("s", key.replace(".3.", ".4."))).toBeNull();
-    expect(await verifyUnitKey("s", "garbage")).toBeNull();
-  });
-});
-
-describe("POST /api/v1/reports", () => {
+describe("匯入檢測報告", () => {
   it("存下回報、重送不重複", async () => {
     const key = await createUnit();
     const res = await post(key, payload());
@@ -39,13 +27,9 @@ describe("POST /api/v1/reports", () => {
     expect(scan).toEqual({ pass: 28, fail: 5 });
   });
 
-  it("拒絕無效或已換發的金鑰", async () => {
-    const key = await createUnit();
-    expect((await post("gcb1.unit-a.1.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", payload())).status).toBe(401);
-    await env.DB.prepare("UPDATE units SET key_version = 2 WHERE id = 'unit-a'").run();
-    expect((await post(key, payload())).status).toBe(401);
-    expect((await post(await makeUnitKey(env.REPORT_KEY_SECRET, "unit-a", 2), payload())).status).toBe(201);
-    expect((await post(await makeUnitKey(env.REPORT_KEY_SECRET, "nope", 1), payload())).status).toBe(401);
+  it("回報 API 已移除", async () => {
+    const res = await SELF.fetch("https://twgcb.example/api/v1/reports", { method: "POST", body: "{}" });
+    expect(res.status).toBe(404);
   });
 
   it("拒絕格式錯誤的報告", async () => {

@@ -4,7 +4,6 @@ import { bodyLimit } from "hono/body-limit";
 import type { AppEnv, Env } from "./env";
 import { STATUS_LABEL } from "./env";
 import { currentUser } from "./auth";
-import { makeUnitKey, verifyUnitKey } from "./keys";
 import { MAX_BODY, ReportError, loadResults, parseReport, purgeExpired, storeReport } from "./reports";
 import { AGENT_KEY, agentZipWithConfig } from "./zip";
 import { agentInfo, syncAgentFromGitHub, type SyncResult } from "./agent";
@@ -37,12 +36,13 @@ app.get("/", async (c) => {
 
 app.get("/download", async (c) => {
   const info = await agentInfo(c.env);
-  return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(!!info, info ? fmtTime(info.uploaded) : null, !!c.get("viewer")?.superAdmin, publicOrigin(c.req.url))));
+  return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(info, !!c.get("viewer")?.superAdmin, publicOrigin(c.req.url))));
 });
 
-app.get("/run.ps1", (c) => {
+app.get("/run.ps1", async (c) => {
   const origin = publicOrigin(c.req.url);
-  return c.body(runScript(origin, scopeOf(c.req.query("scope"))), 200, {
+  const info = await agentInfo(c.env);
+  return c.body(runScript(origin, scopeOf(c.req.query("scope")), info?.exeSha256), 200, {
     "content-type": "text/plain; charset=utf-8",
     "cache-control": "no-cache",
   });
@@ -71,7 +71,7 @@ app.get("/download/:file{GCBChecker(-OS|-Chrome|-Edge)?\\.zip}", async (c) => {
       },
     });
   }
-  const res = await agentZipWithConfig(c.env.BUCKET, { packs: SCOPES[scope].codes, upload: false });
+  const res = await agentZipWithConfig(c.env.BUCKET, { packs: SCOPES[scope].codes });
   if (!res) return c.notFound();
   res.headers.set("content-disposition", `attachment; filename="${SCOPES[scope].file}"`);
   res.headers.set("cache-control", "no-cache");
@@ -80,35 +80,8 @@ app.get("/download/:file{GCBChecker(-OS|-Chrome|-Edge)?\\.zip}", async (c) => {
 
 app.get("/docs", (c) => c.html(layout("文件中心", "docs", c.get("viewer"), docsPage())));
 
-// ── 代理程式回報 API ─────────────────────────────────────
+// ── 健康檢查 ─────────────────────────────────────
 app.get("/api/v1/health", (c) => c.json({ ok: true }));
-
-app.post(
-  "/api/v1/reports",
-  bodyLimit({ maxSize: MAX_BODY, onError: (c) => c.json({ error: "報告過大" }, 413) }),
-  async (c) => {
-    const auth = c.req.header("authorization") ?? "";
-    const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-    const key = await verifyUnitKey(c.env.REPORT_KEY_SECRET, token);
-    if (!key) return c.json({ error: "回報金鑰無效" }, 401);
-    const unit = await c.env.DB.prepare("SELECT id, key_version FROM units WHERE id = ?").bind(key.unitId).first<{ id: string; key_version: number }>();
-    if (!unit || unit.key_version !== key.version) return c.json({ error: "回報金鑰已停用" }, 401);
-    let data: unknown;
-    try {
-      data = await c.req.json();
-    } catch {
-      return c.json({ error: "JSON 格式錯誤" }, 400);
-    }
-    try {
-      const rep = parseReport(data);
-      const saved = await storeReport(c.env, unit.id, rep);
-      return c.json({ id: saved.id, duplicate: saved.duplicate }, saved.duplicate ? 200 : 201);
-    } catch (e) {
-      if (e instanceof ReportError) return c.json({ error: e.message }, 400);
-      throw e;
-    }
-  },
-);
 
 // ── 管理頁面（Cloudflare Access 保護 /manage） ─────────────
 const manage = new Hono<AppEnv>();
@@ -172,7 +145,7 @@ manage.get("/units/:id", async (c) => {
   const id = c.req.param("id");
   const role = await roleIn(c, id);
   if (!role) return denied(c);
-  const unit = await c.env.DB.prepare("SELECT id, name, key_version FROM units WHERE id = ?").bind(id).first<{ id: string; name: string; key_version: number }>();
+  const unit = await c.env.DB.prepare("SELECT id, name FROM units WHERE id = ?").bind(id).first<{ id: string; name: string }>();
   if (!unit) return c.notFound();
   const [hosts, latest, members] = await c.env.DB.batch([
     c.env.DB.prepare("SELECT id, hostname, os_name, os_build, chrome_version, edge_version, last_seen FROM hosts WHERE unit_id = ? ORDER BY hostname").bind(id),
@@ -187,7 +160,6 @@ manage.get("/units/:id", async (c) => {
     hosts: hosts.results as unknown as HostRow[],
     latest: latest.results as unknown as ScanRow[],
     members: members.results as unknown as MemberRow[],
-    agentReady: !!(await agentInfo(c.env)),
   }));
 });
 
@@ -216,7 +188,8 @@ manage.post("/units/:id/members/remove", async (c) => {
 
 manage.post("/units/:id/reports", async (c) => {
   const id = c.req.param("id");
-  if (!(await roleIn(c, id))) return denied(c);
+  const role = await roleIn(c, id);
+  if (role !== "admin" && role !== "super") return denied(c);
   const unit = await c.env.DB.prepare("SELECT id, name FROM units WHERE id = ?").bind(id).first<{ id: string; name: string }>();
   if (!unit) return c.notFound();
   const files = (await c.req.formData()).getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
@@ -232,35 +205,6 @@ manage.post("/units/:id/reports", async (c) => {
     }
   }
   return page(c, "上傳檢測報告", uploadResultPage(unit, rows), rows.length && rows.every((r) => !r.ok) ? 400 : 200);
-});
-
-manage.post("/units/:id/rotate-key", async (c) => {
-  const id = c.req.param("id");
-  const role = await roleIn(c, id);
-  if (role !== "admin" && role !== "super") return denied(c);
-  await c.env.DB.prepare("UPDATE units SET key_version = key_version + 1 WHERE id = ?").bind(id).run();
-  return c.redirect(`/manage/units/${id}`, 303);
-});
-
-manage.get("/units/:id/agent.zip", async (c) => {
-  const id = c.req.param("id");
-  const role = await roleIn(c, id);
-  if (!role) return denied(c);
-  const unit = await c.env.DB.prepare("SELECT id, name, key_version FROM units WHERE id = ?").bind(id).first<{ id: string; name: string; key_version: number }>();
-  if (!unit) return c.notFound();
-  const scope = scopeOf(c.req.query("scope"));
-  const origin = publicOrigin(c.req.url);
-  const res = await agentZipWithConfig(c.env.BUCKET, {
-    server: origin,
-    unit_key: await makeUnitKey(c.env.REPORT_KEY_SECRET, unit.id, unit.key_version),
-    unit_name: unit.name,
-    upload: true,
-    ...(scope === "all" ? {} : { packs: SCOPES[scope].codes }),
-  });
-  if (!res) return c.notFound();
-  res.headers.set("content-disposition", `attachment; filename="${SCOPES[scope].file.replace(".zip", `_${unit.id}.zip`)}"`);
-  res.headers.set("cache-control", "no-store");
-  return res;
 });
 
 function csvCell(v: unknown): string {
@@ -360,21 +304,6 @@ manage.post("/agent/sync", async (c) => {
   const r: SyncResult = await syncAgentFromGitHub(c.env, true).catch((e) => ({ status: "error", message: String(e) }));
   const msg = "message" in r ? r.message : r.status === "updated" ? "已從 GitHub 更新" : "已是最新版";
   return c.redirect(`/manage/agent?sync=${encodeURIComponent(msg)}`, 303);
-});
-
-manage.post("/agent", async (c) => {
-  if (!c.get("user").superAdmin) return denied(c);
-  const file = (await c.req.formData()).get("file");
-  if (!(file instanceof File) || file.size < 22) return page(c, "上架檢測程式", messagePage("上傳失敗", "請選擇 ZIP 檔。"), 400);
-  const buf = await file.arrayBuffer();
-  const sig = new DataView(buf).getUint32(0, true);
-  if (sig !== 0x04034b50) return page(c, "上架檢測程式", messagePage("上傳失敗", "不是 ZIP 檔。"), 400);
-  const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map((b) => b.toString(16).padStart(2, "0")).join("");
-  await c.env.BUCKET.put(AGENT_KEY, buf, {
-    httpMetadata: { contentType: "application/zip" },
-    customMetadata: { sha256: sha, by: c.get("user").email, source: "upload" },
-  });
-  return c.redirect("/manage/agent", 303);
 });
 
 app.route("/manage", manage);

@@ -36,14 +36,13 @@ function packCell(scan: ScanRow | undefined, label: string) {
 }
 
 export function unitPage(opts: {
-  unit: { id: string; name: string; key_version: number };
+  unit: { id: string; name: string };
   role: string;
   hosts: HostRow[];
   latest: ScanRow[];
   members: MemberRow[];
-  agentReady: boolean;
 }) {
-  const { unit, role, hosts, latest, members, agentReady } = opts;
+  const { unit, role, hosts, latest, members } = opts;
   const codes = [...new Set([...Object.keys(PACKS), ...latest.map((s) => s.pack_code)])].filter((c) => latest.some((s) => s.pack_code === c));
   const byHost = new Map<string, Map<string, ScanRow>>();
   for (const s of latest) {
@@ -55,24 +54,19 @@ export function unitPage(opts: {
   for (const s of latest) { totals.total += s.total; totals.pass += s.pass; totals.fail += s.fail; totals.error += s.error; totals.manual += s.manual; }
   return html`<h1>${unit.name}</h1>
 <div class="row">
-${agentReady
-  ? html`<form method="get" action="/manage/units/${unit.id}/agent.zip" class="inline row" style="margin:0">
-<select name="scope">${(Object.keys(SCOPES) as Scope[]).map((k) => html`<option value="${k}">${k === "all" ? "全部項目" : SCOPES[k].label}</option>`)}</select>
-<button class="btn">下載單位版檢測程式</button></form>`
-  : role === "super" ? html`<a class="btn ghost" href="/manage/agent">檢測程式尚未上架，前往上架</a>` : html`<span class="mute">檢測程式尚未上架</span>`}
 <a class="btn ghost" href="/manage/units/${unit.id}/latest.csv">匯出最新結果 CSV</a>
 </div>
 <h2>電腦（${hosts.length}）</h2>
-<form method="post" action="/manage/units/${unit.id}/reports" enctype="multipart/form-data" class="row">
-<span class="mute small">離線檢測報告</span>
+${canAdmin ? html`<form method="post" action="/manage/units/${unit.id}/reports" enctype="multipart/form-data" class="row">
+<span class="mute small">匯入檢測報告（.json）</span>
 <input type="file" name="files" accept=".json,application/json" multiple required>
-<button class="btn small">上傳</button></form>
+<button class="btn small">上傳</button></form>` : ""}
 ${summaryCards(totals)}
 ${hosts.length
-  ? html`<table class="stack"><tr class="h"><th>電腦名稱</th><th>作業系統</th>${codes.map((c) => html`<th>${PACKS[c]?.name ?? c}</th>`)}<th>最後回報</th></tr>
+  ? html`<table class="stack"><tr class="h"><th>電腦名稱</th><th>作業系統</th>${codes.map((c) => html`<th>${PACKS[c]?.name ?? c}</th>`)}<th>最後檢測</th></tr>
 ${hosts.map((h) => html`<tr><td><a href="/manage/hosts/${h.id}">${h.hostname}</a></td><td class="small l2">${h.os_name ?? ""} ${h.os_build ?? ""}</td>${codes.map((c) => packCell(byHost.get(h.id)?.get(c), PACKS[c]?.name ?? c))}<td class="small end mute">${fmtTime(h.last_seen)}</td></tr>`)}
 </table>`
-  : html`<p class="mute">尚無回報。</p>`}
+  : html`<p class="mute">尚無檢測結果，請匯入檢測程式產生的 .json 報告。</p>`}
 <h2>成員</h2>
 <table class="stack"><tr class="h"><th>信箱</th><th>身分</th>${canAdmin ? html`<th></th>` : ""}</tr>
 ${members.length ? "" : html`<tr><td class="mute" colspan="3">尚無成員</td></tr>`}
@@ -84,10 +78,7 @@ ${canAdmin
   ? html`<form method="post" action="/manage/units/${unit.id}/members" class="row">
 <input type="email" name="email" placeholder="信箱" required>
 <select name="role"><option value="viewer">檢視者</option><option value="admin">管理者</option></select>
-<button class="btn">加入</button></form>
-<h2>回報金鑰</h2>
-<div class="row"><span class="mute">目前第 ${unit.key_version} 版。換發後，舊版單位檢測程式將無法回報。</span>
-<form class="inline" method="post" action="/manage/units/${unit.id}/rotate-key"><button class="btn small ghost">換發金鑰</button></form></div>`
+<button class="btn">加入</button></form>`
   : ""}`;
 }
 
@@ -176,21 +167,17 @@ ${changed.map((c) => html`<tr><td class="num mute">${c.seq || ""}</td><td class=
 
 export function agentPage(info: AgentInfo | null, notice: string | null) {
   return html`<p class="small"><a href="/manage">單位管理</a></p>
-<h1>上架檢測程式</h1>
+<h1>檢測程式</h1>
 ${notice ? html`<div class="notice">${notice}</div>` : ""}
 ${info
-  ? html`<table><tr><th>來源</th><th>大小</th><th>更新時間</th><th>SHA256</th></tr>
-<tr><td>${info.source === "github" ? "GitHub" : html`網頁上傳${info.by ? html` <span class="mute small">${info.by}</span>` : ""}`}</td><td>${(info.size / 1048576).toFixed(1)} MB</td><td>${fmtTime(info.uploaded)}</td><td class="mono">${info.sha256 || "—"}</td></tr></table>`
+  ? html`<table class="stack"><tr class="h"><th>檔案</th><th>SHA-256</th></tr>
+<tr><td>GCBChecker.exe</td><td class="mono small">${info.exeSha256 || "—"}</td></tr>
+<tr><td>GCBChecker.zip（${(info.size / 1048576).toFixed(1)} MB）</td><td class="mono small">${info.sha256 || "—"}</td></tr></table>
+<p class="mute small">更新時間：${fmtTime(info.uploaded)}</p>`
   : html`<p class="mute">尚未上架。</p>`}
-<h2>從 GitHub 更新</h2>
-<div class="row">
-<span class="mute small"><a href="https://github.com/${GITHUB_REPO}/releases/tag/${RELEASE_TAG}" rel="noopener" target="_blank">${GITHUB_REPO} · ${RELEASE_TAG}</a>，每小時自動同步</span>
-<form class="inline" method="post" action="/manage/agent/sync"><button class="btn small">立即同步</button></form>
-</div>
-<h2>網頁上傳</h2>
-<form method="post" action="/manage/agent" enctype="multipart/form-data" class="row">
-<input type="file" name="file" accept=".zip" required>
-<button class="btn small">上傳 GCBChecker.zip</button></form>`;
+<h2>從 GitHub 同步</h2>
+<p class="mute small">檢測程式只從 GitHub 上架：main 通過安全掃描與測試後建置，發布到 <a href="https://github.com/${GITHUB_REPO}/releases/tag/${RELEASE_TAG}" rel="noopener" target="_blank">${GITHUB_REPO} · ${RELEASE_TAG}</a>，網站每小時同步並核對 SHA-256。</p>
+<form class="inline" method="post" action="/manage/agent/sync"><button class="btn small">立即同步</button></form>`;
 }
 
 export interface UploadRow { name: string; ok: boolean; message: string; host?: string; pack?: string; scanId?: string }

@@ -21,9 +21,9 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -39,7 +39,7 @@ jobs:
       - name: Smoke test on a real Windows machine
         shell: pwsh
         run: |
-          .\dist\GCBChecker.exe --offline --no-pause --force --pack TWGCB-01-010 --pack TWGCB-02-006 --out smoke
+          .\dist\GCBChecker.exe --no-pause --force --pack TWGCB-01-010 --pack TWGCB-02-006 --out smoke
           if ($LASTEXITCODE -ne 0) { throw "GCBChecker exit $LASTEXITCODE" }
           foreach ($f in Get-ChildItem smoke\*.json) {
             $r = Get-Content $f -Raw -Encoding utf8 | ConvertFrom-Json
@@ -55,7 +55,7 @@ jobs:
           Copy-Item dist\GCBChecker.exe pkg\GCBChecker\
           Copy-Item rules\packs\*.json pkg\GCBChecker\rules\
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: GCBChecker
           path: pkg
@@ -72,10 +72,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             gh release create agent-latest --title "GCBChecker" --notes "main 分支最新建置。網站 https://twgcb.dotwebsite.cc 自動同步。" --target $env:GITHUB_SHA
           }
-          gh release upload agent-latest GCBChecker.zip --clobber
-          gh release edit agent-latest --notes "main 分支最新建置（$($env:GITHUB_SHA.Substring(0,7))）。網站 https://twgcb.dotwebsite.cc 自動同步。"
+          # 公布 SHA-256：網站同步時讀取並顯示，啟動檔執行前核對 EXE
+          $exe = (Get-FileHash pkg\GCBChecker\GCBChecker.exe -Algorithm SHA256).Hash.ToLower()
+          $zip = (Get-FileHash GCBChecker.zip -Algorithm SHA256).Hash.ToLower()
+          "$exe  GCBChecker.exe`n$zip  GCBChecker.zip`n" | Out-File -Encoding ascii -NoNewline SHA256SUMS.txt
+          gh release upload agent-latest GCBChecker.zip SHA256SUMS.txt --clobber
+          # 讓標籤指向這次建置的 commit，方便從 Release 追溯原始碼
+          gh api -X PATCH "repos/$env:GITHUB_REPOSITORY/git/refs/tags/agent-latest" -f sha=$env:GITHUB_SHA -F force=true | Out-Null
+          gh release edit agent-latest --notes "main 分支最新建置（$($env:GITHUB_SHA.Substring(0,7))）。網站 https://twgcb.dotwebsite.cc 自動同步。`n`nSHA-256`n- GCBChecker.exe：$exe`n- GCBChecker.zip：$zip"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: smoke-report
