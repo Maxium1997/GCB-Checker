@@ -1,0 +1,59 @@
+name: security
+
+# 發布前的安全掃描：由 agent 工作流程呼叫（main 上掃描失敗就不發布檢測程式），另外每週定期跑一次。
+on:
+  workflow_call:
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install bandit pip-audit
+      - name: Bandit（Python 程式碼）
+        run: bandit -r agent/gcbchecker rules/tools
+      - name: pip-audit（Python 相依套件，含打包用的 PyInstaller）
+        run: pip-audit -r requirements-dev.txt
+
+  npm:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm audit（網站相依套件）
+        run: npm audit --audit-level=high

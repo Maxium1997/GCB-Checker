@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-import subprocess
+import os
+# 只執行系統內建的 secedit 與 auditpol
+import subprocess  # nosec B404
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -55,8 +57,15 @@ class WindowsRegistry:
         return [str(d) for _, d in sorted(values)]
 
 
+def _system_tool(name: str) -> str:
+    """以完整路徑呼叫系統工具，避免以系統管理員身分執行時被 PATH 或目前資料夾中的同名程式取代。"""
+    return os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", name)
+
+
 def _run(args: list[str]) -> None:
-    proc = subprocess.run(args, capture_output=True, creationflags=_CREATE_NO_WINDOW, timeout=120)
+    args = [_system_tool(args[0] + ".exe"), *args[1:]]
+    # 參數只有固定字串與暫存檔路徑，不含外部輸入
+    proc = subprocess.run(args, capture_output=True, creationflags=_CREATE_NO_WINDOW, timeout=120)  # nosec B603
     if proc.returncode != 0:
         out = decode_text(proc.stdout + proc.stderr).strip()
         raise CollectError(f"{args[0]} 執行失敗（{proc.returncode}）：{out[:200]}")
