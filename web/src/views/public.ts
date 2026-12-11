@@ -42,7 +42,7 @@ export function downloadPage(agentReady: boolean, updated: string | null, superA
 <div id="dl">
 ${agentReady
   ? html`<div class="grid">
-${(Object.keys(SCOPES) as Scope[]).map((k) => html`<div class="card dlcard"><h3>${k === "all" ? "全部項目" : `只檢查 ${SCOPES[k].label}`}</h3><p>${k === "all"
+${(Object.keys(SCOPES) as Scope[]).map((k) => html`<div class="card dlcard"><h3>${k === "all" ? "全部項目" : SCOPES[k].label}</h3><p>${k === "all"
     ? "自動檢查本機適用的所有基準"
     : SCOPES[k].codes.map((c) => PACKS[c].name).join("、")}</p>
 <div class="row"><a class="btn small" href="/download/${launcherName(k)}">下載啟動檔</a><a class="small" href="/download/${SCOPES[k].file}">或下載 zip</a></div></div>`)}
@@ -55,22 +55,31 @@ if(!name)return;document.getElementById('osname').textContent=name;document.getE
 const dl=document.getElementById('dl');dl.hidden=true;document.getElementById('showdl').addEventListener('click',e=>{e.preventDefault();dl.hidden=false;e.target.remove();});})();
 </script>
 ${agentReady ? html`<h2>使用方式</h2>
-<ol class="steps">
-<li>下載上方的啟動檔（<span class="mono">.cmd</span>），在要檢查的電腦上點兩下。</li>
-<li>如果出現「Windows 已保護您的電腦」，按「其他資訊」→「仍要執行」。這只會發生在啟動檔本身，之後下載的檢測程式不會再被擋。</li>
-<li>啟動檔會把最新版檢測程式下載到桌面的 <span class="mono">GCBChecker</span> 資料夾，跳出系統管理員權限確認後開始檢測。</li>
-</ol>
-<p class="mute small">也可以不下載任何檔案：在 PowerShell 貼上 <code class="mono cmd" id="cmd">irm ${origin}/run.ps1 | iex</code> <button type="button" class="btn small ghost" id="copy">複製</button>　只檢查單一項目時在網址後加 <span class="mono">?scope=os</span>、<span class="mono">chrome</span> 或 <span class="mono">edge</span>。</p>
-<script>document.getElementById('copy').addEventListener('click',e=>{navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(()=>{e.target.textContent='已複製'})});</script>` : ""}
-<h2>使用 zip 檔與報告說明</h2>
-<ol class="steps">
-<li>解壓縮前，在 zip 檔按右鍵選「內容」，勾選「解除封鎖」後按確定，可避免 Windows SmartScreen 擋下。若仍出現「Windows 已保護您的電腦」，按「其他資訊」再按「仍要執行」。</li>
-<li>解壓縮後，在 <span class="mono">GCBChecker.exe</span> 按右鍵選「以系統管理員身分執行」。</li>
-<li>程式先顯示偵測到的 Windows 版本與瀏覽器，再讓你選擇要檢查的項目（直接按 Enter 檢查全部）；不適用的項目會說明原因並略過，例如未安裝 Chrome 或為 Windows Server。</li>
-<li>報告存在程式旁的 <span class="mono">reports</span> 資料夾：<span class="mono">Report_TWGCB編號 名稱_電腦名稱.csv</span> 與 <span class="mono">.html</span>。</li>
-<li>從單位管理頁下載的版本內含單位回報金鑰，連網時會自動把結果回報到本網站；公開版不回報。</li>
+<div class="steps3">
+<div class="step"><b>1</b><h3>下載啟動檔</h3><p>選擇上方要檢查的項目，下載 <span class="mono">.cmd</span> 啟動檔，在要檢查的電腦上點兩下。</p></div>
+<div class="step"><b>2</b><h3>允許執行</h3><p>出現「Windows 已保護您的電腦」時，按「其他資訊」→「仍要執行」，再確認系統管理員權限。</p></div>
+<div class="step"><b>3</b><h3>查看報告</h3><p>程式會偵測 Windows 版本與瀏覽器並開始檢測，報告存在桌面 <span class="mono">GCBChecker\\reports</span> 資料夾。</p></div>
+</div>
+<h2>報告與回報</h2>
+<ul class="plain">
+<li>每個檢測項目產生一份 <span class="mono">Report_TWGCB編號 名稱_電腦名稱</span> 的 <span class="mono">.html</span> 與 <span class="mono">.csv</span>。</li>
+<li>不適用的項目會說明原因並略過，例如未安裝 Chrome 或為 Windows Server。</li>
+<li>從單位管理頁下載的版本內含單位回報金鑰，連網時自動回報到本網站；公開版只產生報告。</li>
 <li>無法連網的電腦，可把 <span class="mono">reports</span> 內的 <span class="mono">.json</span> 帶到可連網的電腦，在單位頁上傳。</li>
+</ul>
+<h2>其他執行方式</h2>
+<details class="grp" open><summary><b>PowerShell 指令</b>不需下載任何檔案</summary>
+<div class="cmdrow"><code class="mono cmd" id="cmd">irm ${origin}/run.ps1 | iex</code><button type="button" class="btn small ghost" id="copy">複製</button></div>
+<p class="mute small">在「開始」按右鍵開啟 PowerShell 或終端機後貼上。只檢查單一項目時，在網址後加 <span class="mono">?scope=os</span>、<span class="mono">?scope=chrome</span> 或 <span class="mono">?scope=edge</span>。</p>
+</details>
+<details class="grp"><summary><b>zip 檔</b>單位版或無法使用 PowerShell 時</summary>
+<ol class="steps">
+<li>解壓縮前，在 zip 檔按右鍵選「內容」，勾選「解除封鎖」後按確定。</li>
+<li>解壓縮後，在 <span class="mono">GCBChecker.exe</span> 按右鍵選「以系統管理員身分執行」。</li>
+<li>報告存在程式旁的 <span class="mono">reports</span> 資料夾。</li>
 </ol>
+</details>
+<script>document.getElementById('copy').addEventListener('click',e=>{navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(()=>{e.target.textContent='已複製'})});</script>` : ""}
 <h2>指令參數</h2>
 <table>
 <tr><th>參數</th><th>用途</th></tr>

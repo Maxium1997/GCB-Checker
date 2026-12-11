@@ -14,6 +14,7 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 header{border-bottom:1px solid var(--line);background:var(--panel)}
 .bar{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:28px}
 .brand{font-weight:700;font-size:18px;color:var(--ink);letter-spacing:.02em}
+.menu{display:none;width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
 nav{display:flex;gap:20px;flex:1}nav a{color:var(--mute)}nav a.on{color:var(--ink);font-weight:600}
 .who{color:var(--mute);font-size:13px;display:flex;gap:12px;white-space:nowrap}
 main{max-width:1180px;margin:0 auto;padding:32px 24px 64px}
@@ -51,11 +52,21 @@ details.grp{margin:0 0 10px}details.grp>summary{cursor:pointer;padding:6px 2px;c
 details.grp>summary b{color:var(--ink);font-weight:600;margin-right:6px}
 .search{min-width:280px}
 .dlcard{display:flex;flex-direction:column}.dlcard .row{margin:auto 0 0;padding-top:12px}
+.steps3{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.step b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:14px}
+.step h3{margin:10px 0 4px;font-size:16px}.step p{margin:0;color:var(--mute)}
+ul.plain{padding-left:20px}ul.plain li{margin:6px 0}
+.cmdrow{display:flex;gap:10px;align-items:center;margin:8px 0}.cmdrow code{flex:1;min-width:0}
+details.grp>p,details.grp>ol{margin-left:4px}
 code.cmd{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;user-select:all;overflow-wrap:anywhere}
 @media (max-width:720px){
-.bar{flex-wrap:wrap;gap:6px 16px;padding:12px 16px}
-nav{order:3;flex-basis:100%;gap:18px;overflow-x:auto;white-space:nowrap}
-.who{margin-left:auto}
+.bar{flex-wrap:wrap;gap:0;padding:12px 16px}
+.menu{display:inline-grid;place-items:center;margin-left:auto}
+nav,.who{display:none}
+header.open nav{display:flex;flex-direction:column;flex-basis:100%;gap:0;margin-top:10px;border-top:1px solid var(--line)}
+header.open nav a{padding:12px 4px;border-bottom:1px solid var(--line)}
+header.open .who{display:flex;flex-basis:100%;justify-content:space-between;padding:12px 4px 4px}
 main{padding:20px 16px 48px}
 h1{font-size:22px;margin-bottom:16px}h2{font-size:17px;margin-top:26px}
 .row input,.row select,.search{flex:1 1 180px;min-width:0}
@@ -101,7 +112,8 @@ export function layout(title: string, active: string, user: User | null, body: C
 <body>
 <header><div class="bar">
 <a class="brand" href="/">TWGCB</a>
-<nav>${link("/", "home", "首頁")}${link("/download", "download", "檢測程式")}${link("/docs", "docs", "文件中心")}${link("/manage", "manage", "單位管理")}</nav>
+<button type="button" class="menu" aria-label="選單" aria-expanded="false" aria-controls="nav" onclick="const h=this.closest('header');this.setAttribute('aria-expanded',h.classList.toggle('open'))">☰</button>
+<nav id="nav">${link("/", "home", "首頁")}${link("/download", "download", "檢測程式")}${link("/docs", "docs", "文件中心")}${link("/manage", "manage", "單位管理")}</nav>
 <span class="who">${user ? html`${user.email}<a href="/cdn-cgi/access/logout">登出</a>` : html`<a href="/manage">登入</a>`}</span>
 </div></header>
 <main>${body}</main>

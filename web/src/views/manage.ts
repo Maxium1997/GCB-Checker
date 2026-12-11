@@ -57,7 +57,7 @@ export function unitPage(opts: {
 <div class="row">
 ${agentReady
   ? html`<form method="get" action="/manage/units/${unit.id}/agent.zip" class="inline row" style="margin:0">
-<select name="scope">${(Object.keys(SCOPES) as Scope[]).map((k) => html`<option value="${k}">${k === "all" ? "全部項目" : `只檢查 ${SCOPES[k].label}`}</option>`)}</select>
+<select name="scope">${(Object.keys(SCOPES) as Scope[]).map((k) => html`<option value="${k}">${k === "all" ? "全部項目" : SCOPES[k].label}</option>`)}</select>
 <button class="btn">下載單位版檢測程式</button></form>`
   : role === "super" ? html`<a class="btn ghost" href="/manage/agent">檢測程式尚未上架，前往上架</a>` : html`<span class="mute">檢測程式尚未上架</span>`}
 <a class="btn ghost" href="/manage/units/${unit.id}/latest.csv">匯出最新結果 CSV</a>
