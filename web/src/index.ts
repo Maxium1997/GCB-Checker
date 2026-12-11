@@ -216,7 +216,8 @@ manage.post("/units/:id/members/remove", async (c) => {
 
 manage.post("/units/:id/reports", async (c) => {
   const id = c.req.param("id");
-  if (!(await roleIn(c, id))) return denied(c);
+  const role = await roleIn(c, id);
+  if (role !== "admin" && role !== "super") return denied(c);
   const unit = await c.env.DB.prepare("SELECT id, name FROM units WHERE id = ?").bind(id).first<{ id: string; name: string }>();
   if (!unit) return c.notFound();
   const files = (await c.req.formData()).getAll("files").filter((f): f is File => f instanceof File && f.size > 0);

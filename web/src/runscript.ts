@@ -21,8 +21,8 @@ $dest = Join-Path ([Environment]::GetFolderPath('Desktop')) 'GCBChecker'
 $zip = Join-Path $env:TEMP 'GCBChecker-download.zip'
 Write-Host '下載檢測程式…'
 Invoke-WebRequest -UseBasicParsing -Uri '${url}' -OutFile $zip
-# 移除上次留下的設定檔，避免沿用其他檢查範圍；reports 資料夾保留
-if (Test-Path $dest) { Get-ChildItem -Path $dest -Recurse -Filter 'config.json' | Remove-Item -Force }
+# 清掉上次的程式、規則與設定，只保留 reports 資料夾，避免載入舊的或多出來的規則檔
+if (Test-Path $dest) { Get-ChildItem -Path $dest -Force | Where-Object { $_.Name -ne 'reports' } | Remove-Item -Recurse -Force }
 Expand-Archive -Path $zip -DestinationPath $dest -Force
 Remove-Item $zip -Force
 $exe = Get-ChildItem -Path $dest -Recurse -Filter 'GCBChecker.exe' | Select-Object -First 1

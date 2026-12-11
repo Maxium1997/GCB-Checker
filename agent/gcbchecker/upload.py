@@ -14,6 +14,17 @@ DEFAULT_SERVER = "https://twgcb.dotwebsite.cc"
 REPORT_PATH = "/api/v1/reports"
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """不跟隨重新導向：urllib 預設會把 Authorization（回報金鑰）一併帶到新網址。"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _opener(ctx: ssl.SSLContext) -> urllib.request.OpenerDirector:
+    return urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx), _NoRedirect)
+
+
 @dataclass
 class UploadResult:
     ok: bool
@@ -42,8 +53,7 @@ def upload(payload: dict, server: str, unit_key: str, timeout: float = 20) -> Up
     })
     try:
         # check_server 已限制網址必須是 https
-        with urllib.request.urlopen(req,  # nosec B310
-                                     timeout=timeout, context=ssl.create_default_context()) as resp:
+        with _opener(ssl.create_default_context()).open(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8") or "{}")
             return UploadResult(True, "已回報", str(data.get("id", "")))
     except ValueError:

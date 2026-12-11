@@ -47,20 +47,16 @@ export async function syncAgentFromGitHub(env: Env, force = false): Promise<Sync
   if (!force && head?.customMetadata?.github_asset === version) return { status: "unchanged", asset: version };
 
   const dl = await fetch(asset.browser_download_url, { headers: { "user-agent": "twgcb-site" } });
-  if (!dl.ok || !dl.body) return { status: "error", message: `下載失敗 ${dl.status}` };
-  const length = Number(dl.headers.get("content-length") ?? asset.size);
-  const { readable, writable } = new FixedLengthStream(length);
-  const pump = dl.body.pipeTo(writable);
-  await Promise.all([
-    env.BUCKET.put(AGENT_KEY, readable, {
-      httpMetadata: { contentType: "application/zip" },
-      customMetadata: {
-        source: "github",
-        github_asset: version,
-        sha256: asset.digest?.startsWith("sha256:") ? asset.digest.slice(7) : "",
-      },
-    }),
-    pump,
-  ]);
+  if (!dl.ok) return { status: "error", message: `下載失敗 ${dl.status}` };
+  const buf = await dl.arrayBuffer();
+  // 核對 GitHub 為 Release 資產記錄的 SHA-256，不符就不上架
+  const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const expected = asset.digest?.startsWith("sha256:") ? asset.digest.slice(7).toLowerCase() : "";
+  if (!expected) return { status: "error", message: "GitHub 未提供 SHA-256，未更新" };
+  if (sha !== expected) return { status: "error", message: "SHA-256 不符，未更新" };
+  await env.BUCKET.put(AGENT_KEY, buf, {
+    httpMetadata: { contentType: "application/zip" },
+    customMetadata: { source: "github", github_asset: version, sha256: sha },
+  });
   return { status: "updated", asset: version };
 }

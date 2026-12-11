@@ -63,10 +63,10 @@ ${agentReady
 <a class="btn ghost" href="/manage/units/${unit.id}/latest.csv">匯出最新結果 CSV</a>
 </div>
 <h2>電腦（${hosts.length}）</h2>
-<form method="post" action="/manage/units/${unit.id}/reports" enctype="multipart/form-data" class="row">
+${canAdmin ? html`<form method="post" action="/manage/units/${unit.id}/reports" enctype="multipart/form-data" class="row">
 <span class="mute small">離線檢測報告</span>
 <input type="file" name="files" accept=".json,application/json" multiple required>
-<button class="btn small">上傳</button></form>
+<button class="btn small">上傳</button></form>` : ""}
 ${summaryCards(totals)}
 ${hosts.length
   ? html`<table class="stack"><tr class="h"><th>電腦名稱</th><th>作業系統</th>${codes.map((c) => html`<th>${PACKS[c]?.name ?? c}</th>`)}<th>最後回報</th></tr>
