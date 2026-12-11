@@ -1,5 +1,21 @@
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
 import { DOCS, PACKS, SCOPES, docUrl, ruleCount, type Scope } from "../catalog";
+
+/**
+ * 在瀏覽器執行：回傳非 Windows 系統的名稱，Windows 回傳空字串。
+ * iPadOS 的 Safari 預設以「桌面版網站」送出 Mac 的 UA，要靠觸控點數區分。
+ */
+export const OS_NAME_JS = `function(nav){
+var ua=nav.userAgent||"",p=(nav.userAgentData&&nav.userAgentData.platform)||nav.platform||"";
+if(/Windows/i.test(p)||/Windows NT/.test(ua))return "";
+if(/iPhone|iPod/.test(ua))return "iOS";
+if(/iPad/.test(ua)||(/Mac/i.test(p+ua)&&nav.maxTouchPoints>1))return "iPadOS";
+if(/Android/i.test(p+ua))return "Android";
+if(/CrOS|Chrome OS/i.test(p+ua))return "ChromeOS";
+if(/Mac/i.test(p+ua))return "macOS";
+if(/Linux|X11/i.test(p+ua))return "Linux";
+return "";
+}`;
 
 export function homePage(agentReady: boolean) {
   const packs = Object.values(PACKS);
@@ -32,8 +48,7 @@ ${(Object.keys(SCOPES) as Scope[]).map((k) => html`<a class="card" href="/downlo
   : html`<p class="mute">檢測程式尚未上架。${superAdmin ? html` <a href="/manage/agent">前往上架</a>` : ""}</p>`}
 </div>
 <script>
-(()=>{const ua=navigator.userAgent,p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
-const name=/iPhone|iPad|iPod/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Mac/.test(p)||/Mac OS X/.test(ua)?'macOS':/CrOS/.test(ua)?'ChromeOS':/Linux/.test(p)?'Linux':'';
+(()=>{const name=(${raw(OS_NAME_JS)})(navigator);
 if(!name)return;document.getElementById('osname').textContent=name;document.getElementById('osnote').hidden=false;
 const dl=document.getElementById('dl');dl.hidden=true;document.getElementById('showdl').addEventListener('click',e=>{e.preventDefault();dl.hidden=false;e.target.remove();});})();
 </script>
