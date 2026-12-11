@@ -8,7 +8,7 @@ from typing import Any
 
 
 class Status(str, Enum):
-    PASS = "pass"
+    PASS = "pass"  # nosec B105
     FAIL = "fail"
     ERROR = "error"
     MANUAL = "manual"

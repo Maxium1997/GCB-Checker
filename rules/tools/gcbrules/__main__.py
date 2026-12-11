@@ -55,7 +55,7 @@ def build_admx(downloads: Path, admx_dir: Path, templates: list[str], work: Path
                 shutil.copy(f, combined / "zh-tw" / f.name)
     # 資安院政策範本覆蓋微軟原始範本（GCB 以這些範本製作 GPO）
     for name in templates:
-        tdir = extract(downloads / name, work / ("tpl-" + hashlib.md5(name.encode()).hexdigest()[:8]))
+        tdir = extract(downloads / name, work / ("tpl-" + hashlib.sha256(name.encode()).hexdigest()[:8]))
         for f in tdir.rglob("*.admx"):
             shutil.copy(f, combined / f.name)
         for f in tdir.rglob("*.adml"):

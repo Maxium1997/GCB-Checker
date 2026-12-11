@@ -41,7 +41,9 @@ def upload(payload: dict, server: str, unit_key: str, timeout: float = 20) -> Up
         "User-Agent": f"GCBChecker/{__version__}",
     })
     try:
-        with urllib.request.urlopen(req, timeout=timeout, context=ssl.create_default_context()) as resp:
+        # check_server 已限制網址必須是 https
+        with urllib.request.urlopen(req,  # nosec B310
+                                     timeout=timeout, context=ssl.create_default_context()) as resp:
             data = json.loads(resp.read().decode("utf-8") or "{}")
             return UploadResult(True, "已回報", str(data.get("id", "")))
     except ValueError:
