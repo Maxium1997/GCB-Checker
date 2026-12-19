@@ -18,6 +18,7 @@ header{border-bottom:1px solid var(--line);background:var(--panel)}
 nav{display:flex;gap:20px;flex:1}nav a{color:var(--mute)}nav a.on{color:var(--ink);font-weight:600}
 .who{color:var(--mute);font-size:13px;display:flex;gap:12px;white-space:nowrap}
 main{max-width:1180px;margin:0 auto;padding:32px 24px 64px}
+footer{max-width:1180px;margin:0 auto;padding:0 24px 32px;color:var(--mute);font-size:12px}
 h1{font-size:26px;margin:0 0 20px;font-weight:650}h2{font-size:18px;margin:32px 0 12px;font-weight:650}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
@@ -117,6 +118,7 @@ export function layout(title: string, active: string, user: User | null, body: C
 <span class="who">${user ? html`${user.email}<a href="/cdn-cgi/access/logout">登出</a>` : html`<a href="/manage">登入</a>`}</span>
 </div></header>
 <main>${body}</main>
+<footer>© 2026 DOT. All rights reserved.</footer>
 </body>
 </html>`;
 }
