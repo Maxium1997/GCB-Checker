@@ -17,6 +17,31 @@ describe("公開頁面", () => {
   });
 });
 
+describe("搜尋引擎", () => {
+  it("公開頁可收錄，管理與錯誤頁不收錄", async () => {
+    const home = await (await SELF.fetch(BASE + "/")).text();
+    expect(home).toContain('<meta name="description"');
+    expect(home).toContain('<link rel="canonical" href="https://twgcb.dotwebsite.cc/">');
+    expect(home).toContain('property="og:title"');
+    expect(home).not.toContain("noindex");
+    const missing = await SELF.fetch(BASE + "/nope");
+    expect(await missing.text()).toContain('content="noindex, nofollow"');
+    const manage = await SELF.fetch(BASE + "/manage", { headers: { "x-dev-user": "" } });
+    expect(await manage.text()).toContain("noindex");
+  });
+
+  it("robots.txt 與 sitemap.xml", async () => {
+    const robots = await (await SELF.fetch(BASE + "/robots.txt")).text();
+    expect(robots).toContain("Disallow: /manage");
+    expect(robots).toContain("Sitemap: https://twgcb.dotwebsite.cc/sitemap.xml");
+    const sm = await SELF.fetch(BASE + "/sitemap.xml");
+    expect(sm.headers.get("content-type")).toContain("application/xml");
+    const xml = await sm.text();
+    expect(xml).toContain("<loc>https://twgcb.dotwebsite.cc/docs</loc>");
+    expect(xml).not.toContain("/manage");
+  });
+});
+
 describe("單位管理", () => {
   it("未登入時拒絕", async () => {
     const res = await SELF.fetch(BASE + "/manage", { headers: { "x-dev-user": "" } });
