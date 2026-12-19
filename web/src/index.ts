@@ -34,16 +34,16 @@ app.use("*", async (c, next) => {
   }
 });
 
-/** 頁面只載入本站腳本；樣式含行內 style 與 Google Fonts。表單可能被 Access 轉去登入頁。 */
+/** 頁面只載入本站腳本（加上 Cloudflare Web Analytics 自動注入的統計腳本）；樣式含行內 style 與 Google Fonts。表單可能被 Access 轉去登入頁。 */
 function csp(accessTeam?: string): string {
   const access = accessTeam ? ` https://${accessTeam}` : "";
   return [
     "default-src 'self'",
-    "script-src 'self'",
+    "script-src 'self' https://static.cloudflareinsights.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data:",
-    "connect-src 'self'",
+    "connect-src 'self' https://cloudflareinsights.com",
     "object-src 'none'",
     "base-uri 'none'",
     `form-action 'self'${access}`,
