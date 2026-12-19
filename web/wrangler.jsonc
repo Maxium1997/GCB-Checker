@@ -18,7 +18,7 @@
   "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "twgcb-storage" }],
   "triggers": { "crons": ["0 18 * * *", "17 * * * *"] },
   "vars": {
-    "ACCESS_TEAM_DOMAIN": "wei4coastguard.cloudflareaccess.com",
+    "ACCESS_TEAM_DOMAIN": "dotwebsite.cloudflareaccess.com",
     "ACCESS_AUD": "1a957f7833a0ee567bbcd2f27ec4229cb954a53cbd2b6d02701d9b675c092b59",
     "RETENTION_DAYS": "30"
   }
