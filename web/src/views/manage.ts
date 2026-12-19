@@ -123,11 +123,7 @@ ${summaryCards(scan)}
 <table id="results" class="stack" style="table-layout:fixed"><tr class="h"><th style="width:56px">項次</th><th style="width:150px">TWGCB-ID</th><th style="width:130px">類別</th><th>原則設定名稱</th><th style="width:22%">GCB設定值</th><th style="width:22%">目前設定值</th><th style="width:96px">檢測結果</th></tr>
 ${rows.map((r) => html`<tr data-s="${r.status}"><td class="num mute">${r.seq || ""}</td><td class="mono nw">${r.id}</td><td class="small o3 mute">${r.category}</td><td class="o2">${r.title}</td><td class="pre small o4 lab" data-l="GCB設定值">${r.expected}</td><td class="pre small o4 lab" data-l="目前設定值">${r.actual}${r.detail ? html`<div class="mute">${r.detail}</div>` : ""}</td><td class="end">${statusTag(r.status)}</td></tr>`)}
 </table>
-<script>
-document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;
-document.querySelectorAll('#results tr[data-s]').forEach(r=>{r.hidden=f&&r.dataset.s!==f});});
-</script>`;
+`;
 }
 
 export function comparePage(a: ScanRow & { unit_id: string; unit_name: string }, b: ScanRow, ra: StoredResult[], rb: StoredResult[]) {

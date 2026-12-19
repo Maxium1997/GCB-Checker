@@ -52,11 +52,7 @@ ${(Object.keys(SCOPES) as Scope[]).map((k) => html`<div class="card dlcard"><h3>
 </div><p class="mute small">更新：${fmtTime(info!.uploaded)}</p>`
   : html`<p class="mute">檢測程式尚未上架。${superAdmin ? html` <a href="/manage/agent">前往上架</a>` : ""}</p>`}
 </div>
-<script>
-(()=>{const name=(${raw(OS_NAME_JS)})(navigator);
-if(!name)return;document.getElementById('osname').textContent=name;document.getElementById('osnote').hidden=false;
-const dl=document.getElementById('dl');dl.hidden=true;document.getElementById('showdl').addEventListener('click',e=>{e.preventDefault();dl.hidden=false;e.target.remove();});})();
-</script>
+
 ${agentReady ? html`<h2>使用方式</h2>
 <div class="steps3">
 <div class="step"><b>1</b><h3>下載啟動檔</h3><p>選擇上方要檢查的項目，下載 <span class="mono">.cmd</span> 啟動檔，在要檢查的電腦上點兩下。</p></div>
@@ -64,7 +60,7 @@ ${agentReady ? html`<h2>使用方式</h2>
 <div class="step"><b>3</b><h3>查看報告</h3><p>程式會偵測 Windows 版本與瀏覽器並開始檢測，報告存在桌面 <span class="mono">GCBChecker\\reports</span> 資料夾。</p></div>
 </div>
 <h2>核對檔案</h2>
-<p>檢測程式只由 GitHub 自動建置：通過安全掃描與測試後才發布。各版本 zip 內的 <span class="mono">GCBChecker.exe</span> 相同，可用下列 SHA-256 核對；啟動檔執行前也會自動核對，不符就停止。</p>
+<p>檢測程式只由 GitHub 自動建置：通過安全掃描與測試後才發布。各版本 zip 內的 <span class="mono">GCBChecker.exe</span> 相同，可用下列 SHA-256 核對；啟動檔執行前也會自動核對，不符就停止。也可用 <span class="mono">gh attestation verify GCBChecker.exe -R ${GITHUB_REPO}</span> 核對它出自 GitHub 上的原始碼。</p>
 <table class="stack"><tr class="h"><th>檔案</th><th>SHA-256</th></tr>
 <tr><td>GCBChecker.exe</td><td class="mono small">${info!.exeSha256 || "下次發布後提供"}</td></tr>
 <tr><td>GCBChecker.zip（全部項目）</td><td class="mono small">${info!.sha256 || "—"}</td></tr></table>
@@ -88,7 +84,7 @@ ${agentReady ? html`<h2>使用方式</h2>
 <li>報告存在程式旁的 <span class="mono">reports</span> 資料夾。</li>
 </ol>
 </details>
-<script>document.getElementById('copy').addEventListener('click',e=>{navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(()=>{e.target.textContent='已複製'})});</script>` : ""}
+` : ""}
 <h2>指令參數</h2>
 <table>
 <tr><th>參數</th><th>用途</th></tr>
@@ -131,13 +127,5 @@ ${items.map(
 </table></details>`)}
 </section>`,
 )}
-<script>
-const q=document.getElementById('q'),groups=document.querySelectorAll('details[data-group]');
-const narrow=matchMedia('(max-width:720px)').matches;
-if(narrow)groups.forEach(g=>{g.open=false});
-q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();
-document.querySelectorAll('tr[data-q]').forEach(r=>{r.hidden=v&&!r.dataset.q.includes(v)});
-groups.forEach(g=>{const any=!!g.querySelector('tr[data-q]:not([hidden])');g.hidden=!any;g.open=v?any:!narrow});
-document.querySelectorAll('section[data-sec]').forEach(s=>{s.hidden=!s.querySelector('details[data-group]:not([hidden])')});});
-</script>`;
+`;
 }
