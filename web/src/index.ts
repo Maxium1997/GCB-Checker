@@ -16,6 +16,9 @@ import {
   type HostRow, type MemberRow, type ScanRow, type UnitRow,
 } from "./views/manage";
 
+import { SITE_JS } from "./sitejs";
+import { SECURITY_TXT } from "./security-txt";
+
 const PURGE_CRON = "0 18 * * *";
 const app = new Hono<AppEnv>();
 
@@ -24,10 +27,35 @@ app.use("*", async (c, next) => {
   await next();
   c.header("x-content-type-options", "nosniff");
   c.header("referrer-policy", "same-origin");
+  c.header("permissions-policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
   if (c.res.headers.get("content-type")?.startsWith("text/html")) {
     c.header("x-frame-options", "DENY");
+    c.header("content-security-policy", csp(c.env.ACCESS_TEAM_DOMAIN));
   }
 });
+
+/** 頁面只載入本站腳本；樣式含行內 style 與 Google Fonts。表單可能被 Access 轉去登入頁。 */
+function csp(accessTeam?: string): string {
+  const access = accessTeam ? ` https://${accessTeam}` : "";
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src https://fonts.gstatic.com",
+    "img-src 'self' data:",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    `form-action 'self'${access}`,
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
+
+app.get("/site.js", (c) =>
+  c.body(SITE_JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=300" }),
+);
+
+app.get("/.well-known/security.txt", (c) => c.text(SECURITY_TXT));
 
 // ── 公開頁面 ──────────────────────────────────────────────
 app.get("/", async (c) => {

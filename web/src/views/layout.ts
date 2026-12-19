@@ -125,11 +125,12 @@ ${meta
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>${raw(CSS)}</style>
+<script src="/site.js" defer></script>
 </head>
 <body>
 <header><div class="bar">
 <a class="brand" href="/">TWGCB</a>
-<button type="button" class="menu" aria-label="選單" aria-expanded="false" aria-controls="nav" onclick="const h=this.closest('header');this.setAttribute('aria-expanded',h.classList.toggle('open'))">☰</button>
+<button type="button" class="menu" aria-label="選單" aria-expanded="false" aria-controls="nav">☰</button>
 <nav id="nav">${link("/", "home", "首頁")}${link("/download", "download", "檢測程式")}${link("/docs", "docs", "文件中心")}${link("/manage", "manage", "單位管理")}</nav>
 <span class="who">${user ? html`${user.email}<a href="/cdn-cgi/access/logout">登出</a>` : html`<a href="/manage">登入</a>`}</span>
 </div></header>
