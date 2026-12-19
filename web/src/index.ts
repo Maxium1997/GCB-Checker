@@ -9,7 +9,7 @@ import { AGENT_KEY, agentZipWithConfig } from "./zip";
 import { agentInfo, syncAgentFromGitHub, type SyncResult } from "./agent";
 import { PACKS, SCOPES, scopeOf, type Scope } from "./catalog";
 import { launcherCmd, launcherName, publicOrigin, runScript } from "./runscript";
-import { fmtTime, layout } from "./views/layout";
+import { SITE, fmtTime, layout } from "./views/layout";
 import { docsPage, downloadPage, homePage } from "./views/public";
 import {
   agentPage, comparePage, uploadResultPage, type UploadRow, hostPage, messagePage, scanPage, unitPage, unitsPage,
@@ -31,12 +31,18 @@ app.use("*", async (c, next) => {
 
 // ── 公開頁面 ──────────────────────────────────────────────
 app.get("/", async (c) => {
-  return c.html(layout("首頁", "home", c.get("viewer"), homePage(!!(await agentInfo(c.env)))));
+  return c.html(layout("首頁", "home", c.get("viewer"), homePage(!!(await agentInfo(c.env))), {
+    path: "/",
+    desc: "政府組態基準（TWGCB）檢測：下載單機檢測程式，檢查 Windows 11／10、Chrome、Edge 設定是否符合資安院基準。",
+  }));
 });
 
 app.get("/download", async (c) => {
   const info = await agentInfo(c.env);
-  return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(info, !!c.get("viewer")?.superAdmin, publicOrigin(c.req.url))));
+  return c.html(layout("檢測程式", "download", c.get("viewer"), downloadPage(info, !!c.get("viewer")?.superAdmin, publicOrigin(c.req.url)), {
+    path: "/download",
+    desc: "下載 TWGCB 檢測程式，在 Windows 電腦上單機執行，檢查作業系統與瀏覽器的政府組態基準設定。",
+  }));
 });
 
 app.get("/run.ps1", async (c) => {
@@ -78,7 +84,25 @@ app.get("/download/:file{GCBChecker(-OS|-Chrome|-Edge)?\\.zip}", async (c) => {
   return res;
 });
 
-app.get("/docs", (c) => c.html(layout("文件中心", "docs", c.get("viewer"), docsPage())));
+app.get("/docs", (c) => c.html(layout("文件中心", "docs", c.get("viewer"), docsPage(), {
+  path: "/docs",
+  desc: "國家資通安全研究院政府組態基準（GCB）正式文件與部署資源整理，可依名稱或 TWGCB-ID 搜尋。",
+})));
+
+// ── 搜尋引擎 ─────────────────────────────────────
+app.get("/robots.txt", (c) =>
+  c.text(`User-agent: *\nDisallow: /manage\nDisallow: /api/\nDisallow: /run.ps1\n\nSitemap: ${SITE}/sitemap.xml\n`),
+);
+
+app.get("/sitemap.xml", (c) =>
+  c.body(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/download", "/docs"]
+      .map((p) => `<url><loc>${SITE}${p}</loc></url>`)
+      .join("\n")}\n</urlset>\n`,
+    200,
+    { "content-type": "application/xml; charset=utf-8" },
+  ),
+);
 
 // ── 健康檢查 ─────────────────────────────────────
 app.get("/api/v1/health", (c) => c.json({ ok: true }));

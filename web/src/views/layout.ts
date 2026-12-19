@@ -96,7 +96,12 @@ table.two,table.stack{overflow:visible}
 }
 `;
 
-export function layout(title: string, active: string, user: User | null, body: Content) {
+export const SITE = "https://twgcb.dotwebsite.cc";
+
+/** 公開頁面給 path 與 desc 才會被搜尋引擎收錄；其餘（管理、錯誤頁）一律 noindex。 */
+export type PageMeta = { path: string; desc: string };
+
+export function layout(title: string, active: string, user: User | null, body: Content, meta?: PageMeta) {
   const link = (href: string, key: string, label: string) =>
     html`<a href="${href}"${active === key ? html` class="on" aria-current="page"` : ""}>${label}</a>`;
   return html`<!doctype html>
@@ -105,6 +110,17 @@ export function layout(title: string, active: string, user: User | null, body: C
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · TWGCB</title>
+${meta
+  ? html`<meta name="description" content="${meta.desc}">
+<link rel="canonical" href="${SITE}${meta.path}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TWGCB">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="${title} · TWGCB">
+<meta property="og:description" content="${meta.desc}">
+<meta property="og:url" content="${SITE}${meta.path}">
+<meta name="twitter:card" content="summary">`
+  : html`<meta name="robots" content="noindex, nofollow">`}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
