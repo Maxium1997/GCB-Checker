@@ -61,6 +61,7 @@ ul.plain{padding-left:20px}ul.plain li{margin:6px 0}
 .cmdrow{display:flex;gap:10px;align-items:center;margin:8px 0}.cmdrow code{flex:1;min-width:0}
 details.grp>p,details.grp>ol{margin-left:4px}
 code.cmd{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;user-select:all;overflow-wrap:anywhere}
+@media (pointer:coarse){input[type=text],input[type=email],input[type=search],select{font-size:16px}}
 @media (max-width:720px){
 .bar{flex-wrap:wrap;gap:0;padding:12px 16px}
 .menu{display:inline-grid;place-items:center;margin-left:auto}
