@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from gcbchecker.cli import choose_interactively, select_packs
+from gcbchecker.cli import choose_interactively, report_dir, select_packs
 from gcbchecker.rules import load_packs
 from gcbchecker.system import HostInfo
 
@@ -70,3 +70,11 @@ def test_menu(packs):
     assert codes(choose_interactively(two, ask=lambda _: "2")) == ["TWGCB-02-003"]
     answers = iter(["9", "1，2"])
     assert codes(choose_interactively(two, ask=lambda _: next(answers))) == ["TWGCB-01-010", "TWGCB-02-003"]
+
+
+def test_reports_are_grouped_by_category(packs, tmp_path):
+    got = {p.baseline.code: report_dir(p.baseline.product, None, tmp_path).name for p in packs}
+    assert got == {"TWGCB-01-005": "reports_OS", "TWGCB-01-010": "reports_OS",
+                   "TWGCB-02-003": "reports_Chrome", "TWGCB-02-006": "reports_Edge"}
+    # 指定 --out 時照使用者給的資料夾，不再分類
+    assert report_dir("edge", tmp_path / "gcb", tmp_path) == tmp_path / "gcb"

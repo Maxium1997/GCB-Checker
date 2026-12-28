@@ -21,8 +21,8 @@ $dest = Join-Path ([Environment]::GetFolderPath('Desktop')) 'GCBChecker'
 $zip = Join-Path $env:TEMP 'GCBChecker-download.zip'
 Write-Host '下載檢測程式…'
 Invoke-WebRequest -UseBasicParsing -Uri '${url}' -OutFile $zip
-# 清掉上次的程式、規則與設定，只保留 reports 資料夾，避免載入舊的或多出來的規則檔
-if (Test-Path $dest) { Get-ChildItem -Path $dest -Force | Where-Object { $_.Name -ne 'reports' } | Remove-Item -Recurse -Force }
+# 清掉上次的程式、規則與設定，只保留各 reports 資料夾（在 EXE 旁，可能在下一層），避免載入舊的或多出來的規則檔
+if (Test-Path $dest) { Get-ChildItem -Path $dest -Recurse -Force -File | Where-Object { $_.FullName.Substring($dest.Length) -notmatch '[\\\\/]reports(_[^\\\\/]+)?[\\\\/]' } | Remove-Item -Force }
 Expand-Archive -Path $zip -DestinationPath $dest -Force
 Remove-Item $zip -Force
 $exe = Get-ChildItem -Path $dest -Recurse -Filter 'GCBChecker.exe' | Select-Object -First 1
@@ -30,7 +30,7 @@ if (-not $exe) { throw '找不到 GCBChecker.exe' }
 ${exeSha256 && /^[0-9a-f]{64}$/.test(exeSha256) ? `# 核對網站公布的 SHA-256，不符就不執行
 if ((Get-FileHash -Algorithm SHA256 -Path $exe.FullName).Hash.ToLower() -ne '${exeSha256}') { Remove-Item $exe.FullName -Force; throw 'GCBChecker.exe 的 SHA-256 與網站公布的不符，已停止執行' }
 Write-Host 'SHA-256 核對正確。'
-` : ""}Write-Host ('已放在 ' + $exe.DirectoryName + '，報告會存在旁邊的 reports 資料夾。')
+` : ""}Write-Host ('已放在 ' + $exe.DirectoryName + '，報告會依類別存在旁邊的 reports_OS、reports_Chrome、reports_Edge 資料夾。')
 Start-Process -FilePath $exe.FullName -WorkingDirectory $exe.DirectoryName -Verb RunAs
 `;
 }
