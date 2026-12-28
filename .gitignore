@@ -10,6 +10,7 @@ venv/
 
 # 檢測輸出
 reports/
+reports_*/
 smoke/
 
 # 官方原始檔（由 rules/sources.json 列出，自行下載）

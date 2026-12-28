@@ -177,6 +177,10 @@ describe("PowerShell 直接執行", () => {
     const body = await all.text();
     expect(body).toContain("https://twgcb.dotwebsite.cc/download/GCBChecker.zip");
     expect(body).toContain("-Verb RunAs");
+    // 清除舊程式時要保留各類報告資料夾，包含解壓後位於下一層的
+    const keep = new RegExp(/-notmatch '([^']+)'/.exec(body)![1], "i");
+    for (const f of ["\\reports\\a.json", "\\GCBChecker\\reports\\a.json", "\\GCBChecker\\reports_OS\\a.json", "\\GCBChecker\\reports_Edge\\a.html"]) expect(keep.test(f)).toBe(true);
+    for (const f of ["\\GCBChecker\\GCBChecker.exe", "\\GCBChecker\\config.json", "\\GCBChecker\\rules\\x.json"]) expect(keep.test(f)).toBe(false);
     const chrome = await (await SELF.fetch("https://twgcb.dotwebsite.cc/run.ps1?scope=chrome")).text();
     expect(chrome).toContain("/download/GCBChecker-Chrome.zip");
   });

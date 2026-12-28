@@ -10,7 +10,7 @@ from pathlib import Path
 from gcbchecker import __version__
 from gcbchecker.config import app_dir, bundled_dir, load_config
 from gcbchecker.engine import Engine, Sources
-from gcbchecker.report import write_reports
+from gcbchecker.report import install_note, write_reports
 from gcbchecker.rules import RulePackError, load_packs
 from gcbchecker.system import host_info, is_admin, is_windows
 
@@ -37,7 +37,7 @@ SUPPORTED = "Windows 10／11 用戶端版本、Google Chrome、Microsoft Edge"
 def skip_reason(pack, host) -> str:
     """此電腦不適用該規則包的原因；適用時回傳空字串。"""
     product = pack.baseline.product
-    if product in host.products:
+    if product in host.products or product in host.policy_only:
         return ""
     if product in ("windows11", "windows10"):
         if (host.installation_type or "").lower() not in ("", "client"):
@@ -86,6 +86,14 @@ def choose_interactively(packs, ask=input) -> list:
         print("編號不正確，請重新輸入。")
 
 
+REPORT_DIR = {"windows11": "reports_OS", "windows10": "reports_OS", "chrome": "reports_Chrome", "edge": "reports_Edge"}
+
+
+def report_dir(product: str, out: Path | None, base: Path) -> Path:
+    """報告資料夾：未指定 --out 時依類別分開存放。"""
+    return out or base / REPORT_DIR.get(product, "reports")
+
+
 def product_version(host, product: str) -> str:
     return {"chrome": host.chrome_version, "edge": host.edge_version,
             "windows10": host.os_release, "windows11": host.os_release}.get(product, "")
@@ -94,7 +102,7 @@ def product_version(host, product: str) -> str:
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="GCBChecker", description="TWGCB 政府組態基準檢測")
     ap.add_argument("--rules", type=Path, help="規則包資料夾（預設為程式旁的 rules 資料夾）")
-    ap.add_argument("--out", type=Path, help="報告輸出資料夾（預設為程式旁的 reports 資料夾）")
+    ap.add_argument("--out", type=Path, help="報告輸出資料夾；指定時不分類（預設依類別存到程式旁的 reports_OS、reports_Chrome、reports_Edge）")
     ap.add_argument("--pack", action="append", help="只執行指定的 TWGCB 編號，可重複指定")
     ap.add_argument("--offline", action="store_true", help=argparse.SUPPRESS)  # 舊版參數，保留相容；本程式一律離線
     ap.add_argument("--all", action="store_true", help="不詢問，直接檢查所有適用項目")
@@ -148,7 +156,7 @@ def run(args) -> int:
     if not requested and not args.all and not args.no_pause and sys.stdin and sys.stdin.isatty():
         packs = choose_interactively(packs)
 
-    out_dir = args.out or app_dir() / "reports"
+    out_dirs: list[Path] = []
     sources = Sources(registry=registry, secedit=export_secedit, auditpol=export_auditpol)
     scanned_at = datetime.now()
     for pack in packs:
@@ -156,13 +164,21 @@ def run(args) -> int:
         engine = Engine(sources, product_version=product_version(host, b.product))
         result = engine.run(pack)
         s = result.summary
+        out_dir = report_dir(b.product, args.out, app_dir())
         paths = write_reports(result, host, scanned_at, out_dir)
+        if out_dir not in out_dirs:
+            out_dirs.append(out_dir)
         print(f"\n{b.code} {b.name}")
+        note = install_note(b.product, host)
+        if note:
+            print(f"  注意：{note}")
         print(f"  全部 {s['total']}｜符合 {s['pass']}｜不符合 {s['fail']}｜異常 {s['error']}"
               + (f"｜人工確認 {s['manual']}" if s["manual"] else "")
               + (f"｜不適用 {s['na']}" if s["na"] else ""))
         print(f"  報告：{paths['html']}")
-    print(f"\n報告已存在 {out_dir}。")
+    print("\n報告已存在：")
+    for d in out_dirs:
+        print(f"  {d}")
     return 0
 
 

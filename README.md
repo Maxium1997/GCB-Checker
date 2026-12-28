@@ -14,10 +14,12 @@
 
 1. 下載 `GCBChecker` 資料夾（`GCBChecker.exe` 與 `rules\*.json`）。
 2. 執行 `GCBChecker.exe`，同意系統管理員權限提示。
-3. 程式自動判斷本機適用的基準（Windows 10／11、已安裝的 Chrome、Edge），在 `reports` 資料夾產生：
+3. 程式自動判斷本機適用的基準（Windows 10／11、已安裝的 Chrome、Edge），依類別存到程式旁的 `reports_OS`、`reports_Chrome`、`reports_Edge` 資料夾：
    - `Report_TWGCB-01-010 Microsoft Windows 11_電腦名稱.html`：可直接開啟檢視，含全部檢查規則數量、符合、不符合、異常數量
    - 同名 `.csv`：可用 Excel 開啟
    - 同名 `.json`：交給單位管理者在網站單位頁匯入
+
+未安裝新版 Edge（Chromium）但本機已有 Edge 原則（`HKLM\SOFTWARE\Policies\Microsoft\Edge`）時，仍會檢查 TWGCB-02-006，並在畫面與 HTML 報告註明「未偵測到 Microsoft Edge」。
 
 檢測結果：
 
@@ -32,7 +34,7 @@
 
 ```
 GCBChecker.exe --pack TWGCB-02-003    只檢測指定基準
-GCBChecker.exe --out D:\gcb           指定報告資料夾
+GCBChecker.exe --out D:\gcb           指定報告資料夾（不分類）
 GCBChecker.exe --rules D:\rules       使用其他規則資料夾
 ```
 
@@ -75,7 +77,7 @@ Cloudflare Worker（TypeScript＋Hono），部署為 `twgcbtool`、網址 https:
 
 - 資料庫 D1 `twgcb-db`（`web/migrations`），檢測紀錄保存 30 天，每日 02:00（台北）自動清除。
 - 檢測程式來源：main 建置成功後，GitHub Actions 發布到 Release `agent-latest`，網站每小時同步到 R2（`/manage/agent` 可立即同步），同步時核對 GitHub 記錄的 SHA-256 與 `SHA256SUMS.txt`。這是唯一的上架方式，網頁不提供上傳。下載頁公布 `GCBChecker.exe` 與 `GCBChecker.zip` 的 SHA-256，啟動檔執行前自動核對 EXE。
-- 檢測結果的唯一來源：單位管理者把 `reports` 內的 `.json` 在單位頁匯入。
+- 檢測結果的唯一來源：單位管理者把 `reports_*` 資料夾內的 `.json` 在單位頁匯入。
 - 文件中心清單在 `web/src/data/documents.json`；規則名稱由 `npm run rules` 從 `rules/packs` 產生。
 
 ```

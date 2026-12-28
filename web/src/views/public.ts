@@ -57,7 +57,7 @@ ${agentReady ? html`<h2>使用方式</h2>
 <div class="steps3">
 <div class="step"><b>1</b><h3>下載啟動檔</h3><p>選擇上方要檢查的項目，下載 <span class="mono">.cmd</span> 啟動檔，在要檢查的電腦上點兩下。</p></div>
 <div class="step"><b>2</b><h3>允許執行</h3><p>出現「Windows 已保護您的電腦」時，按「其他資訊」→「仍要執行」，再確認系統管理員權限。</p></div>
-<div class="step"><b>3</b><h3>查看報告</h3><p>程式會偵測 Windows 版本與瀏覽器並開始檢測，報告存在桌面 <span class="mono">GCBChecker\\reports</span> 資料夾。</p></div>
+<div class="step"><b>3</b><h3>查看報告</h3><p>程式會偵測 Windows 版本與瀏覽器並開始檢測，報告依類別存在 <span class="mono">GCBChecker.exe</span> 旁的 <span class="mono">reports_OS</span>、<span class="mono">reports_Chrome</span>、<span class="mono">reports_Edge</span> 資料夾。</p></div>
 </div>
 <h2>核對檔案</h2>
 <p>檢測程式只由 GitHub 自動建置：通過安全掃描與測試後才發布。各版本 zip 內的 <span class="mono">GCBChecker.exe</span> 相同，可用下列 SHA-256 核對；啟動檔執行前也會自動核對，不符就停止。也可用 <span class="mono">gh attestation verify GCBChecker.exe -R ${GITHUB_REPO}</span> 核對它出自 GitHub 上的原始碼。</p>
@@ -70,7 +70,7 @@ ${agentReady ? html`<h2>使用方式</h2>
 <li>每個檢測項目產生一份 <span class="mono">Report_TWGCB編號 名稱_電腦名稱</span> 的 <span class="mono">.html</span> 與 <span class="mono">.csv</span>。</li>
 <li>不適用的項目會說明原因並略過，例如未安裝 Chrome 或為 Windows Server。</li>
 <li>檢測程式完全在本機執行，不連網、不回報。</li>
-<li>要集中管理時，把 <span class="mono">reports</span> 內的 <span class="mono">.json</span> 交給單位管理者在單位頁匯入。</li>
+<li>要集中管理時，把各 <span class="mono">reports_</span> 資料夾內的 <span class="mono">.json</span> 交給單位管理者在單位頁匯入。</li>
 </ul>
 <h2>其他執行方式</h2>
 <details class="grp" open><summary><b>PowerShell 指令</b>不需下載任何檔案</summary>
@@ -81,7 +81,7 @@ ${agentReady ? html`<h2>使用方式</h2>
 <ol class="steps">
 <li>解壓縮前，在 zip 檔按右鍵選「內容」，勾選「解除封鎖」後按確定。</li>
 <li>解壓縮後，在 <span class="mono">GCBChecker.exe</span> 按右鍵選「以系統管理員身分執行」。</li>
-<li>報告存在程式旁的 <span class="mono">reports</span> 資料夾。</li>
+<li>報告依類別存在程式旁的 <span class="mono">reports_OS</span>、<span class="mono">reports_Chrome</span>、<span class="mono">reports_Edge</span> 資料夾。</li>
 </ol>
 </details>
 ` : ""}

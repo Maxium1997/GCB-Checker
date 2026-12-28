@@ -27,6 +27,7 @@ tr:last-child td{border-bottom:0}
 td.id,td.seq{white-space:nowrap;font-variant-numeric:tabular-nums}
 .badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;white-space:nowrap}
 .b-pass{background:#e3f3ea;color:var(--pass)}.b-fail{background:#fbe6e4;color:var(--fail)}.b-error{background:#fbefdc;color:var(--error)}.b-manual{background:#e8ebf5;color:var(--manual)}.b-na{background:#eef2f4;color:var(--muted)}
+.install-note{background:#fbefdc;color:var(--error);border-radius:12px;padding:10px 14px;margin:0 0 16px}
 .note{color:var(--muted);font-size:13px}
 td.exp{white-space:pre-line}
 footer{color:var(--muted);font-size:12px;margin-top:20px}
@@ -43,6 +44,7 @@ footer{color:var(--muted);font-size:12px;margin-top:20px}
 <span>檢測時間：{{ scanned_at }}</span>
 <span>基準版本：{{ baseline.doc_version }}</span>
 </div>
+{% if install_note %}<p class="install-note">注意：{{ install_note }}</p>{% endif %}
 <div class="cards">
 <div class="card"><div class="n">{{ summary.total }}</div><div class="k">全部檢查規則數量</div></div>
 <div class="card pass"><div class="n">{{ summary.pass }}</div><div class="k">符合數量</div></div>
