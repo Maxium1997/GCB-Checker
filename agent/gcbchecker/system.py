@@ -8,10 +8,11 @@ import platform
 import re
 import socket
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import Callable
 
-from gcbchecker.collectors import RegistrySource
+from gcbchecker.collectors import CollectError, RegistrySource
 from gcbchecker.evaluate import MISSING
 
 _CV = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion"
@@ -30,6 +31,8 @@ class HostInfo:
     edge_version: str = ""
     os_release: str = ""
     user: str = ""
+    # 未偵測到安裝、但已有派送原則的產品；仍會檢查原則設定
+    policy_only: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -46,6 +49,34 @@ def _exe_path(reg: RegistrySource, exe: str) -> str | None:
         if v is not MISSING:
             return _str(v).strip().strip('"')
     return None
+
+
+_EDGE_EXE = r"Microsoft\Edge\Application\msedge.exe"
+_EDGE_POLICY = r"SOFTWARE\Policies\Microsoft\Edge"
+
+
+def find_installed_exe(product: str) -> str | None:
+    """App Paths 沒有登記時，改看 Edge（Chromium）的預設安裝位置。舊版 Edge 不在這些位置。"""
+    if product != "edge":
+        return None
+    for var in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"):
+        base = os.environ.get(var)
+        if base:
+            exe = os.path.join(base, *_EDGE_EXE.split("\\"))
+            if os.path.isfile(exe):
+                return exe
+    return None
+
+
+def policy_only_products(reg: RegistrySource, products: list[str]) -> list[str]:
+    """未安裝新版 Edge，但 HKLM 已有 Edge 原則時回傳 ["edge"]。"""
+    if "edge" in products:
+        return []
+    try:
+        found = reg.list_values("HKLM", _EDGE_POLICY) is not MISSING
+    except CollectError:
+        return []
+    return ["edge"] if found else []
 
 
 _VERSION_DIR = re.compile(r"^\d+\.\d+\.\d+\.\d+$")
@@ -78,7 +109,9 @@ def browser_version(reg: RegistrySource, product: str, exe_path: str) -> str:
     return ""
 
 
-def detect_products(reg: RegistrySource) -> tuple[list[str], dict[str, str]]:
+def detect_products(
+    reg: RegistrySource, find_exe: Callable[[str], str | None] = lambda product: None,
+) -> tuple[list[str], dict[str, str]]:
     """回傳適用的產品代碼（windows11、windows10、chrome、edge）與版本資訊。"""
     build_raw = _str(reg.get("HKLM", _CV, "CurrentBuildNumber")) or _str(reg.get("HKLM", _CV, "CurrentBuild"))
     build = int(build_raw) if build_raw.isdigit() else 0
@@ -94,6 +127,8 @@ def detect_products(reg: RegistrySource) -> tuple[list[str], dict[str, str]]:
             "release": _str(reg.get("HKLM", _CV, "ReleaseId"))}
     for product, exe in (("chrome", "chrome.exe"), ("edge", "msedge.exe")):
         path = _exe_path(reg, exe)
+        if path is None:
+            path = find_exe(product)
         if path is not None:
             products.append(product)
             info[f"{product}_version"] = browser_version(reg, product, path)
@@ -101,7 +136,7 @@ def detect_products(reg: RegistrySource) -> tuple[list[str], dict[str, str]]:
 
 
 def host_info(reg: RegistrySource) -> HostInfo:
-    products, info = detect_products(reg)
+    products, info = detect_products(reg, find_installed_exe)
     product_name = _str(reg.get("HKLM", _CV, "ProductName"))
     display = _str(reg.get("HKLM", _CV, "DisplayVersion"))
     build = int(info["build"])
@@ -122,6 +157,7 @@ def host_info(reg: RegistrySource) -> HostInfo:
         edge_version=info.get("edge_version", ""),
         os_release=info["release"],
         user=current_user(),
+        policy_only=policy_only_products(reg, products),
     )
 
 

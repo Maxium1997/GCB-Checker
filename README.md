@@ -19,6 +19,8 @@
    - 同名 `.csv`：可用 Excel 開啟
    - 同名 `.json`：交給單位管理者在網站單位頁匯入
 
+未安裝新版 Edge（Chromium）但本機已有 Edge 原則（`HKLM\SOFTWARE\Policies\Microsoft\Edge`）時，仍會檢查 TWGCB-02-006，並在畫面與 HTML 報告註明「未偵測到 Microsoft Edge」。
+
 檢測結果：
 
 | 結果 | 意義 |

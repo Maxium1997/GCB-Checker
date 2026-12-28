@@ -56,6 +56,13 @@ def write_csv(result: PackResult, path: Path) -> None:
                                               r.rule.expected, r.actual, r.status.label, r.detail)])
 
 
+def install_note(product: str, host: HostInfo) -> str:
+    """未偵測到新版 Edge 仍執行檢查時，說明結果的意義；其他情況回傳空字串。"""
+    if product == "edge" and "edge" not in host.products:
+        return "未偵測到 Microsoft Edge（Chromium 版），僅檢查原則設定。"
+    return ""
+
+
 def write_html(result: PackResult, host: HostInfo, scanned_at: datetime, path: Path) -> None:
     html = _env.get_template("report.html").render(
         baseline=result.pack.baseline,
@@ -65,6 +72,7 @@ def write_html(result: PackResult, host: HostInfo, scanned_at: datetime, path: P
         results=result.results,
         scanned_at=scanned_at.strftime("%Y-%m-%d %H:%M"),
         version=__version__,
+        install_note=install_note(result.pack.baseline.product, host),
         Status=Status,
     )
     path.write_text(html, encoding="utf-8")

@@ -10,7 +10,7 @@ from pathlib import Path
 from gcbchecker import __version__
 from gcbchecker.config import app_dir, bundled_dir, load_config
 from gcbchecker.engine import Engine, Sources
-from gcbchecker.report import write_reports
+from gcbchecker.report import install_note, write_reports
 from gcbchecker.rules import RulePackError, load_packs
 from gcbchecker.system import host_info, is_admin, is_windows
 
@@ -37,7 +37,7 @@ SUPPORTED = "Windows 10／11 用戶端版本、Google Chrome、Microsoft Edge"
 def skip_reason(pack, host) -> str:
     """此電腦不適用該規則包的原因；適用時回傳空字串。"""
     product = pack.baseline.product
-    if product in host.products:
+    if product in host.products or product in host.policy_only:
         return ""
     if product in ("windows11", "windows10"):
         if (host.installation_type or "").lower() not in ("", "client"):
@@ -158,6 +158,9 @@ def run(args) -> int:
         s = result.summary
         paths = write_reports(result, host, scanned_at, out_dir)
         print(f"\n{b.code} {b.name}")
+        note = install_note(b.product, host)
+        if note:
+            print(f"  注意：{note}")
         print(f"  全部 {s['total']}｜符合 {s['pass']}｜不符合 {s['fail']}｜異常 {s['error']}"
               + (f"｜人工確認 {s['manual']}" if s["manual"] else "")
               + (f"｜不適用 {s['na']}" if s["na"] else ""))
